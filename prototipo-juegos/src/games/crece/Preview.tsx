@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Button, Checkbox, Icon } from '../../ui'
 import { CIERRE_DEFECTO, PvDone, PvHeader, PvHelp, PvStart, useHelp, type PreviewProps } from '../preview/Shell'
 import { DIFICULTADES, DURACIONES, INDICADORES, SERES } from './catalogo'
 import type { IndKey } from './catalogo'
+import { arteDe, pose, SOL } from './arte'
+import { PlacaSer } from './PlacaSer'
 import './pv.css'
 
 interface Cr {
@@ -71,11 +73,14 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
   const [s, setS] = useState<St>(() => initSt(c.ser, !portal))
   const ovBtn = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<HTMLDivElement>(null)
-  /* Reacción del personaje ilustrado al cuidarlo: salto, ojos felices y el icono del cuidado flotando */
+  /* Reacción del personaje ilustrado al cuidarlo: salto y el efecto del cuidado (corazones, gotas, brillo del sol o el icono) */
   const [fx, setFx] = useState<{ k: IndKey; id: number } | null>(null)
   const [feliz, setFeliz] = useState(false)
   const felizT = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(felizT.current), [])
+  const arte = arteDe(sv?.arte)
+  // Precarga los sprites del ser vivo para que el cambio de estado no parpadee
+  useEffect(() => { if (arte) Object.values(arte).forEach(u => { new Image().src = u }) }, [arte])
 
   const running = s.started && !s.done && !s.cr.ov && !help.open
   // Un único temporizador; se recrea solo cuando cambia si la simulación corre o la velocidad.
@@ -112,18 +117,23 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
   const cuidar = (k: IndKey) => {
     const sirvio = !cr.ov && !careCr(cr, k).bubble
     setS(p => ({ ...p, cr: careCr(p.cr, k) }))
-    if (!sirvio || !sv.fig) return
+    if (!sirvio || !arte) return
     setFx(f => ({ k, id: (f?.id ?? 0) + 1 }))
     setFeliz(true)
     window.clearTimeout(felizT.current)
     felizT.current = window.setTimeout(() => setFeliz(false), 900)
   }
 
+  // Rostro del ser vivo sobre la placa redonda de los mensajes (si el ser vivo no tiene rostro, se usa la placa genérica)
+  const placa = (tono: 'turquesa' | 'ambar', label: string, chica?: boolean) =>
+    sv.img ? <div className={chica ? 'ccp-placa--chica' : undefined}><PlacaSer img={sv.img} tono={tono} label={label} /></div> : undefined
+
   if (s.done) {
     return (
       <div className="pv-stage">
         <PvHeader game={game} />
         <PvDone title="¡Terminaste el juego!" cierre={game.cierre.trim() || CIERRE_DEFECTO}
+          medal={placa('turquesa', pers + ' ya es ' + sv.et[2].toLowerCase())}
           onReplay={reset} onHome={onClose} />
       </div>
     )
@@ -133,10 +143,22 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
     return (
       <div className="pv-stage">
         <PvHeader game={game} />
-        <PvStart instr={instr} info={'Cada día dura ' + dif[0] + ' segundos'} onStart={() => patch({ started: true })} />
+        <PvStart instr={instr} info={'Cada día dura ' + dif[0] + ' segundos'} onStart={() => patch({ started: true })}
+          fig={placa('turquesa', pers + ' te espera para empezar')} />
       </div>
     )
   }
+
+  // Capas de la escena ilustrada
+  const poseAct = arte ? pose(arte, sv.arte!, st, cr.ind, duerme) : { nombre: '', escala: 1 }
+  const sol = SOL[sv.arte ?? ''] ?? [50, 10]
+  const props: [string, number][] = []
+  if (arte) {
+    if (arte.regadera) props.push(['regadera', -0.5])
+    if (arte.juguete && !duerme) props.push(['juguete', -0.55])
+    if (cr.ind.comida !== undefined && arte['comida-llena']) props.push([cr.ind.comida >= 40 ? 'comida-llena' : 'comida-vacia', 0.5])
+  }
+  const fxImg = fx && arte ? arte[fx.k === 'carino' ? 'carino-fx' : fx.k === 'agua' ? 'agua-fx' : ''] : undefined
 
   const top = pers + ' · Día ' + cr.day + ' · ' + (fin ? 'Etapa final' : sv.et[cr.stage] + ' · ' + cr.good + ' de ' + need[cr.stage] + ' días bien cuidados')
   const ovTitle = ov === 'help' ? '¡' + pers + ' te necesita!' : fin ? '¡' + pers + ' ya es adulto!' : '¡' + pers + ' creció! Ahora es ' + sv.et[cr.stage].toLowerCase()
@@ -168,24 +190,37 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
         <div className={'ccp-day__fill' + (night ? ' ccp-day__fill--night' : '')} style={{ width: Math.round(cr.t * 100) + '%' }} />
       </div>
 
-      <div ref={sceneRef} className={'ccp-scene' + (night ? ' ccp-scene--night' : '') + (sv.fig ? ' ccp-scene--pet' : '')}>
-        <div className="ccp-sky"><span aria-hidden="true">{night ? '🌙' : '☀️'}</span><span className="ccp-sr">{night ? 'Es de noche' : 'Es de día'}</span></div>
+      <div ref={sceneRef} className={'ccp-scene' + (night ? ' ccp-scene--night' : '') + (arte ? ' ccp-scene--arte' : '')}>
+        {arte ? (
+          // Escena por capas: fondo día/noche → props → ser vivo → efectos. Todo en % del fondo 16:9, como los montajes de diseño.
+          <div className="ccp-mundo" aria-hidden="true" style={{ '--sol-x': sol[0] + '%', '--sol-y': sol[1] + '%' } as CSSProperties}>
+            <img className="ccp-fondo" src={arte.dia} alt="" />
+            <img className="ccp-fondo ccp-fondo--noche" src={arte.noche} alt="" />
+            {fx?.k === 'luz' && <span key={fx.id} className="ccp-sol-brillo" />}
+            {props.map(([n, dx]) => <img key={n} className="ccp-capa ccp-prop" src={arte[n]} alt="" style={{ '--dx': dx } as CSSProperties} />)}
+            <div className={'ccp-capa ccp-ser' + (st === 0 && bad ? ' ccp-ser--bad' : '') + (duerme ? ' ccp-ser--duerme' : feliz ? ' ccp-ser--feliz' : '')}>
+              <img src={arte[poseAct.nombre]} alt="" style={{ scale: poseAct.escala }} />
+              {duerme && st === 0 && <span className="ccp-ser__zz"><span>z</span><span>z</span><span>Z</span></span>}
+              {fx && !duerme && (fxImg
+                ? <img key={fx.id} className="ccp-ser__fx ccp-ser__fx--img" src={fxImg} alt="" />
+                : <span key={fx.id} className="ccp-ser__fx">{INDICADORES[fx.k][0]}</span>)}
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="ccp-sky" aria-hidden="true">{night ? '🌙' : '☀️'}</div>
+            <div className={'ccp-being ccp-being--' + st + (bad ? ' ccp-being--bad' : '')} aria-hidden="true">{sv.g[st]}</div>
+          </>
+        )}
+        <span className="ccp-sr">{night ? 'Es de noche' : 'Es de día'}</span>
         <div className="ccp-bubble-slot" role="status">
           {bubble && !ov && <div className="ccp-bubble">{bubble}</div>}
         </div>
-        {sv.fig ? (
-          <div aria-hidden="true" className={'ccp-pet ccp-pet--' + st + ' ccp-pet--' + c.ser.toLowerCase() + (bad ? ' ccp-pet--bad' : '') + (duerme ? ' ccp-pet--duerme' : feliz ? ' ccp-pet--feliz' : '')}>
-            <div className="ccp-pet__fig" dangerouslySetInnerHTML={{ __html: sv.fig }} />
-            {duerme && <span className="ccp-pet__zz"><span>z</span><span>z</span><span>Z</span></span>}
-            {fx && !duerme && <span key={fx.id} className="ccp-pet__fx">{INDICADORES[fx.k][0]}</span>}
-          </div>
-        ) : (
-          <div className={'ccp-being ccp-being--' + st + (bad ? ' ccp-being--bad' : '')} aria-hidden="true">{sv.g[st]}</div>
-        )}
         <div className="ccp-stage-name">{sv.et[st] + (bad ? ' · necesita atención' : '')}</div>
         {ov && !(fin && ov === 'stage') && (
           <div className="ccp-ov">
             <div className="ccp-ov__card" role="dialog" aria-labelledby="ccp-ov-t" aria-describedby="ccp-ov-d">
+              {placa(ov === 'help' ? 'ambar' : 'turquesa', ov === 'help' ? pers + ' necesita ayuda' : pers + ' creció', true)}
               <h3 className="ccp-ov__t" id="ccp-ov-t">{ovTitle}</h3>
               <p className="ccp-ov__d" id="ccp-ov-d">{ovTxt}</p>
               <div ref={ovBtn}><Button onClick={onOv}>{ovBtnTxt}</Button></div>
