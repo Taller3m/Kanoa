@@ -14,10 +14,10 @@ export function PlacaSer({ img, tono = 'turquesa', label }: { img: string; tono?
   const [c1, c2] = TONOS[tono]
   return (
     <div className="pv-fig" role="img" aria-label={label}>
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="44 30 152 166" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="44 24 152 172" aria-hidden="true">
         <defs>
           <clipPath id={`${id}-aro`}><circle cx="120" cy="104" r="56" /></clipPath>
-          <clipPath id={`${id}-disco`}><circle cx="120" cy="104" r="45" /></clipPath>
+          <clipPath id={`${id}-busto`}><circle cx="120" cy="104" r="45" /><rect x="59" y="0" width="122" height="104" /></clipPath>
         </defs>
         <ellipse cx="120" cy="175" rx="48" ry="7" fill="#082830" opacity="0.14" />
         <g className="kl-ck-sello">
@@ -30,7 +30,8 @@ export function PlacaSer({ img, tono = 'turquesa', label }: { img: string; tono?
           {/* disco interior con el rostro */}
           <circle cx="120" cy="104" r="47" fill={c2} />
           <circle cx="120" cy="104" r="45" fill="#FFFFFF" />
-          <image href={img} x="83" y="67" width="74" height="74" clipPath={`url(#${id}-disco)`} preserveAspectRatio="xMidYMid meet" />
+          {/* el busto se recorta con el disco por abajo y sobresale por arriba (la cabeza sale de la placa) */}
+          <image href={img} x="59" y="27" width="122" height="122" clipPath={`url(#${id}-busto)`} preserveAspectRatio="xMidYMid meet" />
           <circle cx="120" cy="104" r="45" fill="none" stroke="#082830" strokeOpacity="0.12" strokeWidth="2" />
         </g>
       </svg>
