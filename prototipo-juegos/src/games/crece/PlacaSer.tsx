@@ -30,9 +30,10 @@ export function PlacaSer({ img, tono = 'turquesa', label }: { img: string; tono?
           {/* disco interior con el rostro */}
           <circle cx="120" cy="104" r="47" fill={c2} />
           <circle cx="120" cy="104" r="45" fill="#FFFFFF" />
+          {/* borde del disco detrás del personaje: encima cruzaría la cara de la parte que sobresale */}
+          <circle cx="120" cy="104" r="45" fill="none" stroke="#082830" strokeOpacity="0.12" strokeWidth="2" />
           {/* el busto se recorta con el disco por abajo y sobresale por arriba (la cabeza sale de la placa) */}
           <image href={img} x="59" y="27" width="122" height="122" clipPath={`url(#${id}-busto)`} preserveAspectRatio="xMidYMid meet" />
-          <circle cx="120" cy="104" r="45" fill="none" stroke="#082830" strokeOpacity="0.12" strokeWidth="2" />
         </g>
       </svg>
     </div>
