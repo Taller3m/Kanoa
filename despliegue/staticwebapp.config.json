@@ -1,0 +1,11 @@
+{
+  "globalHeaders": {
+    "X-Robots-Tag": "noindex, nofollow"
+  },
+  "routes": [
+    { "route": "/robots.txt", "rewrite": "/robots.txt" }
+  ],
+  "responseOverrides": {
+    "404": { "rewrite": "/index.html" }
+  }
+}

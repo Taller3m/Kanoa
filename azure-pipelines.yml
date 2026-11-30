@@ -1,0 +1,33 @@
+# Publica los prototipos en Azure Static Web Apps para que el equipo y el cliente los vean sin instalar nada.
+# Arma un solo sitio: portada con todos los prototipos de Prototipos/ + el prototipo de juegos compilado.
+# Requiere la variable secreta SWA_TOKEN (token de despliegue de la Static Web App) en el pipeline.
+trigger:
+  branches:
+    include: [master, feature/prototipo-juegos]
+  paths:
+    include: [Prototipos/*, prototipo-juegos/*, despliegue/*, azure-pipelines.yml]
+
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '22.x'
+
+  - script: npm ci && npm run build
+    workingDirectory: prototipo-juegos
+    displayName: Compilar prototipo de juegos
+
+  - script: node despliegue/armar-sitio.mjs
+    displayName: Armar sitio
+
+  - task: AzureStaticWebApp@0
+    displayName: Publicar en Azure Static Web Apps
+    inputs:
+      app_location: sitio
+      skip_app_build: true
+      skip_api_build: true
+      azure_static_web_apps_api_token: $(SWA_TOKEN)

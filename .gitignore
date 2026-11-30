@@ -24,3 +24,8 @@ node_modules/
 
 # Claude Code (skills, agentes y hooks locales)
 .claude/
+sitio/
+
+# Archivos generados y temporales
+*.tsbuildinfo
+~$*

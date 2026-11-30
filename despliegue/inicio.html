@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Prototipos Kanoa Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --teal: #1B5E6B; --teal-dark: #124650; --teal-soft: #E6F3F6; --ink: #1A1A1A; --muted: #5B6B70; --line: #D5E4E8; --bg: #F7FAFB; --card: #FFFFFF; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Roboto, system-ui, sans-serif; }
+  header { background: var(--teal); color: #fff; padding: 40px 16px 32px; }
+  .wrap { max-width: 1024px; margin: 0 auto; padding: 0 16px; }
+  header .wrap { padding: 0; }
+  h1 { margin: 0 0 6px; font-size: 28px; font-weight: 700; }
+  header p { margin: 0; opacity: .85; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 32px 0 12px; font-weight: 500; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .card .main { display: block; padding: 18px 18px 14px; color: inherit; text-decoration: none; }
+  .card .main:hover { background: var(--teal-soft); }
+  .card h3 { margin: 8px 0 4px; font-size: 17px; font-weight: 500; color: var(--teal-dark); }
+  .card p { margin: 0; font-size: 13px; color: var(--muted); }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--teal); background: var(--teal-soft); border-radius: 999px; padding: 2px 10px; }
+  .destacado { background: var(--teal-soft); border-color: var(--teal); }
+  details { border-top: 1px solid var(--line); padding: 10px 18px; font-size: 13px; }
+  summary { cursor: pointer; color: var(--muted); }
+  details ul { margin: 8px 0 0; padding-left: 18px; }
+  details a { color: var(--teal); }
+  footer { color: var(--muted); font-size: 12px; padding: 32px 16px 40px; text-align: center; }
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Prototipos Kanoa Lab</h1><p>Portal web, administrador de contenido y juegos. Cada tarjeta abre la última versión.</p></div></header>
+<main class="wrap">
+  <h2>Aplicación</h2>
+  <div class="grid">
+    <article class="card destacado"><a class="main" href="juegos/"><span class="tag">React</span><h3>Prototipo de juegos</h3><p>Asistente de creación y vista previa de juegos</p></a></article>
+  </div>
+  <h2>Prototipos de diseño</h2>
+  <div class="grid">
+<!--TARJETAS-->
+  </div>
+</main>
+<footer>Publicado el <!--FECHA--></footer>
+</body>
+</html>
