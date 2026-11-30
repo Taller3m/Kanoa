@@ -14,6 +14,8 @@ interface Cr {
 }
 interface St { cr: Cr; started: boolean; done: boolean; fast: boolean; son: boolean }
 
+/** Cuánto suma cada cuidado (dormir es una vez por noche y suma más). */
+const SUMA: Record<IndKey, number> = { agua: 15, luz: 15, comida: 15, carino: 15, descanso: 40 }
 const LOWM: Record<IndKey, string> = { agua: 'Tengo sed', luz: 'Necesito luz', comida: 'Tengo hambre', carino: 'Quiero cariño', descanso: 'Tengo sueño' }
 const HIM: Record<IndKey, string> = { agua: '¡Demasiada agua!', luz: '¡Demasiada luz!', comida: '¡Estoy lleno!', carino: '¡Ya fue mucho cariño!', descanso: '¡Ya descansé!' }
 
@@ -52,8 +54,8 @@ function careCr(prev: Cr, k: IndKey): Cr {
   else if (k === 'descanso') {
     if (!night) bubble = 'Solo puedo dormir de noche.'
     else if (cr.slept) bubble = 'Ya dormí esta noche.'
-    else { cr.ind.descanso = Math.min(100, (cr.ind.descanso ?? 0) + 40); cr.slept = true }
-  } else cr.ind[k] = Math.min(100, (cr.ind[k] ?? 0) + 15)
+    else { cr.ind.descanso = Math.min(100, (cr.ind.descanso ?? 0) + SUMA.descanso); cr.slept = true }
+  } else cr.ind[k] = Math.min(100, (cr.ind[k] ?? 0) + SUMA[k])
   cr.bubble = bubble; cr.bubbleLeft = bubble ? 5 : 0
   return cr
 }
@@ -77,6 +79,8 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
      (corazones, gotas, brillo del sol o el icono). `feliz` guarda qué cuidado recibió mientras dura la reacción. */
   const [fx, setFx] = useState<{ k: IndKey; id: number } | null>(null)
   const [feliz, setFeliz] = useState<IndKey | null>(null)
+  /** Necesidad cuyo botón está señalado: su barra muestra dónde quedaría. */
+  const [previa, setPrevia] = useState<IndKey | null>(null)
   const felizT = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(felizT.current), [])
   const arte = arteDe(sv?.arte)
@@ -152,16 +156,21 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
 
   // Capas de la escena ilustrada
   const reaccion = feliz === 'comida' || feliz === 'carino' ? feliz : null
-  const poseAct = arte ? pose(arte, sv.arte!, st, cr.ind, duerme, reaccion) : { nombre: '', escala: 1, estado: 'feliz' }
+  const poseAct = arte ? pose(arte, sv.arte!, st, cr.ind, duerme, reaccion) : { nombre: '', escala: 1, estado: 'feliz', propio: true }
   // Animación: la de la reacción si hay dibujo de reacción; si no, un salto al cuidarlo; si no, la de su estado
   const anim = feliz && !duerme && !poseAct.estado.startsWith('reaccion-') ? 'salto' : animDe(poseAct.estado)
   const sol = SOL[sv.arte ?? ''] ?? [50, 10]
+  // Props: el plato (o comedero) cuenta cómo va la comida: vacío (falta), lleno (bien) o rebosante (demasiado).
+  // Con el bebé, los objetos se dibujan más pequeños para que no se vean enormes a su lado.
   const props: [string, number][] = []
   if (arte) {
     if (arte.regadera) props.push(['regadera', -0.5])
     if (arte.juguete && !duerme) props.push(['juguete', -0.55])
-    if (cr.ind.comida !== undefined && arte['comida-llena']) props.push([cr.ind.comida >= 40 ? 'comida-llena' : 'comida-vacia', 0.5])
+    const cm = cr.ind.comida
+    if (cm !== undefined && arte['comida-llena'])
+      props.push([cm < 40 ? 'comida-vacia' : cm > 90 && arte['comida-rebosante'] ? 'comida-rebosante' : 'comida-llena', 0.5])
   }
+  const propEscala = st === 0 ? 0.8 : 1
   const fxImg = fx && arte ? arte[fx.k === 'carino' ? 'carino-fx' : fx.k === 'agua' ? 'agua-fx' : ''] : undefined
 
   const top = pers + ' · Día ' + cr.day + ' · ' + (fin ? 'Etapa final' : sv.et[cr.stage] + ' · ' + cr.good + ' de ' + need[cr.stage] + ' días bien cuidados')
@@ -201,10 +210,10 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
             <img className="ccp-fondo" src={arte.dia} alt="" />
             <img className="ccp-fondo ccp-fondo--noche" src={arte.noche} alt="" />
             {fx?.k === 'luz' && <span key={fx.id} className="ccp-sol-brillo" />}
-            {props.map(([n, dx]) => <img key={n} className="ccp-capa ccp-prop" src={arte[n]} alt="" style={{ '--dx': dx } as CSSProperties} />)}
-            <div className={'ccp-capa ccp-ser ccp-anim--' + anim + (st === 0 && bad ? ' ccp-ser--bad' : '')}>
+            {props.map(([n, dx]) => <img key={n} className="ccp-capa ccp-prop" src={arte[n]} alt="" style={{ '--dx': dx, scale: propEscala } as CSSProperties} />)}
+            <div className={'ccp-capa ccp-ser ccp-anim--' + anim + (bad && !poseAct.propio ? ' ccp-ser--bad' : '')}>
               <img key={poseAct.nombre + (feliz ? '-' + fx?.id : '')} src={arte[poseAct.nombre]} alt="" style={{ scale: poseAct.escala }} />
-              {duerme && st === 0 && <span className="ccp-ser__zz"><span>z</span><span>z</span><span>Z</span></span>}
+              {duerme && !poseAct.propio && <span className="ccp-ser__zz"><span>z</span><span>z</span><span>Z</span></span>}
               {fx && !duerme && (fxImg
                 ? <img key={fx.id} className="ccp-ser__fx ccp-ser__fx--img" src={fxImg} alt="" />
                 : <span key={fx.id} className="ccp-ser__fx">{INDICADORES[fx.k][0]}</span>)}
@@ -244,30 +253,36 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
         </div>
       )}
 
+      {/* Cada necesidad con su acción: la barra marca la zona sana (40 a 90), cuánto suma el botón y cuánto baja al día.
+          Al pasar o enfocar el botón, la barra muestra dónde quedaría, para decidir sin pasarse. */}
       <div className="ccp-inds">
         {ks.map(k => {
           const x = cr.ind[k]!, e = estado(x), nom = INDICADORES[k][0] + ' ' + INDICADORES[k][1]
+          const dis = (k === 'luz' && night) || (k === 'descanso' && (!night || cr.slept))
+          const suma = SUMA[k], baja = Math.round(sv.cons[k]! * dif[1])
+          const prev = previa === k && !dis ? Math.min(100, x + suma) : null
+          const prevOk = prev !== null && prev >= 40 && prev <= 90
           return (
             <div key={k} className={'ccp-ind ' + e.cls}>
-              <div className="ccp-ind__h"><span>{nom}</span><span>{x}</span></div>
-              <div className="ccp-bar" role="progressbar" aria-label={INDICADORES[k][1]} aria-valuemin={0} aria-valuemax={100} aria-valuenow={x} aria-valuetext={x + ' de 100, ' + e.t.toLowerCase()}>
-                <div className="ccp-bar__fill" style={{ width: x + '%' }} />
+              <div className="ccp-ind__h">
+                <span>{nom}</span>
+                <span className="ccp-ind__v">{x}{prev !== null && <span className={'ccp-ind__prev' + (prevOk ? '' : ' ccp-ind__prev--mal')}>{' → ' + prev}</span>}</span>
               </div>
-              <div className="ccp-ind__s"><Icon name={e.icon} size={16} />{e.t}</div>
+              <div className="ccp-bar" role="progressbar" aria-label={INDICADORES[k][1]} aria-valuemin={0} aria-valuemax={100} aria-valuenow={x} aria-valuetext={x + ' de 100, ' + e.t.toLowerCase() + '. Lo sano es entre 40 y 90'}>
+                <div className="ccp-bar__zona" />
+                <div className="ccp-bar__fill" style={{ width: x + '%' }} />
+                {prev !== null && prev > x && <div className={'ccp-bar__prev' + (prevOk ? '' : ' ccp-bar__prev--mal')} style={{ left: x + '%', width: prev - x + '%' }} />}
+              </div>
+              <div className="ccp-bar__marcas" aria-hidden="true"><span style={{ left: '40%' }}>40</span><span style={{ left: '90%' }}>90</span></div>
+              <div className="ccp-ind__s"><Icon name={e.icon} size={16} />{e.t}<span className="ccp-ind__baja">{'Baja ' + baja + ' por día'}</span></div>
+              <Button variant="outline" size="small" className={'ccp-ind__btn' + (dis ? ' ccp-btn--dis' : '')} aria-disabled={dis || undefined}
+                title={k === 'descanso' ? 'Solo de noche, una vez por noche' : undefined}
+                onMouseEnter={() => setPrevia(k)} onMouseLeave={() => setPrevia(p => (p === k ? null : p))}
+                onFocus={() => setPrevia(k)} onBlur={() => setPrevia(p => (p === k ? null : p))}
+                onClick={() => cuidar(k)}>
+                {INDICADORES[k][2] + ' +' + suma}
+              </Button>
             </div>
-          )
-        })}
-      </div>
-
-      <div className="ccp-btns">
-        {ks.map(k => {
-          const dis = (k === 'luz' && night) || (k === 'descanso' && (!night || cr.slept))
-          return (
-            <Button key={k} variant="outline" className={dis ? 'ccp-btn--dis' : undefined} aria-disabled={dis || undefined}
-              title={k === 'descanso' ? 'Solo de noche, una vez por noche' : 'Suma 15'}
-              onClick={() => cuidar(k)}>
-              {INDICADORES[k][0] + ' ' + INDICADORES[k][2]}
-            </Button>
           )
         })}
       </div>

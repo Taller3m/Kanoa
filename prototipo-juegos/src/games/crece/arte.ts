@@ -30,25 +30,26 @@ const ALTA: Record<IndKey, string> = { agua: 'agua-alta', luz: 'luz-alta', comid
 const JOVEN: Record<string, number> = { perro: 0.85, gato: 0.85, pollito: 0.8, frailejon: 0.76, cafe: 0.76, girasol: 0.76 }
 
 export type Reaccion = 'comida' | 'carino'
-export interface Pose { nombre: string; escala: number; estado: string }
+/** `propio`: el dibujo ya muestra el estado (si no, la escena lo marca con efectos: se apaga, Zzz). */
+export interface Pose { nombre: string; escala: number; estado: string; propio: boolean }
 
 /**
  * Sprite que corresponde al momento del juego, la escala a la que se dibuja y el estado (para la animación).
- * - Etapa 1 (bebé/brote): su propio dibujo; los estados se marcan con efectos (se apaga, Zzz, animación).
- * - Etapa 2 (joven): su dibujo si todo está en equilibrio; si no, su sprite de estado propio («joven-…»).
- *   Si el ser no tiene sprites de joven, se usa el del adulto reducido al tamaño joven.
- * - Etapa final: el sprite de estado del adulto a tamaño completo.
+ * Cada etapa tiene su dibujo base (etapa0, etapa1, feliz) y sus dibujos de estado con prefijo
+ * («etapa0-…», «joven-…», sin prefijo el adulto), hechos sobre el mismo dibujo base: solo cambia la cara.
+ * - Si a una etapa le falta un estado: el joven usa el del adulto reducido; el bebé se queda con su dibujo y la escena lo marca.
  * El estado lo decide la necesidad más lejos del rango sano (40 a 90); de noche, después de «Dormir», duerme.
  * Una reacción (al dar comida o cariño) manda sobre el estado mientras dura, si la etapa tiene ese dibujo.
  */
 export function pose(arte: Arte, slug: string, stage: number, ind: Partial<Record<IndKey, number>>, duerme: boolean, reaccion?: Reaccion | null): Pose {
   const pre = stage <= 0 ? 'etapa0-' : stage === 1 ? 'joven-' : ''
+  const base = stage <= 0 ? 'etapa0' : stage === 1 ? 'etapa1' : 'feliz'
   const estado = duerme ? 'durmiendo' : estadoDe(arte, ind)
-  if (reaccion && !duerme && arte[pre + 'reaccion-' + reaccion]) return { nombre: pre + 'reaccion-' + reaccion, escala: 1, estado: 'reaccion-' + reaccion }
-  if (stage <= 0) return { nombre: 'etapa0', escala: 1, estado }
-  if (estado === 'feliz') return { nombre: stage === 1 ? 'etapa1' : 'feliz', escala: 1, estado }
-  if (stage === 1 && arte['joven-' + estado]) return { nombre: 'joven-' + estado, escala: 1, estado }
-  return { nombre: estado, escala: stage === 1 ? JOVEN[slug] ?? 0.8 : 1, estado }
+  if (reaccion && !duerme && arte[pre + 'reaccion-' + reaccion]) return { nombre: pre + 'reaccion-' + reaccion, escala: 1, estado: 'reaccion-' + reaccion, propio: true }
+  if (estado === 'feliz') return { nombre: base, escala: 1, estado, propio: true }
+  if (arte[pre + estado]) return { nombre: pre + estado, escala: 1, estado, propio: true }
+  if (stage === 1) return { nombre: estado, escala: JOVEN[slug] ?? 0.8, estado, propio: true }
+  return { nombre: base, escala: 1, estado, propio: false }
 }
 
 function estadoDe(arte: Arte, ind: Partial<Record<IndKey, number>>): string {

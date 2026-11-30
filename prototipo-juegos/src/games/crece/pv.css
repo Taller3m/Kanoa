@@ -31,16 +31,29 @@
 .ccp-final__t { font-size: 1.1rem; font-weight: 800; }
 .ccp-final__d { font-size: 0.875rem; line-height: 1.5; }
 
-.ccp-inds { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3); }
-.ccp-ind { display: flex; flex-direction: column; gap: 6px; }
-.ccp-ind__h { display: flex; justify-content: space-between; font-size: 0.8125rem; font-weight: 700; }
+/* Necesidades: cada tarjeta tiene su barra (con la zona sana 40–90 marcada) y su botón de cuidado */
+.ccp-inds { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); }
+.ccp-ind { display: flex; flex-direction: column; gap: 6px; padding: var(--space-3); border: 1px solid var(--outline-variant); border-radius: var(--radius-md); background: var(--surface-container-lowest); }
+.ccp-ind__h { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.8125rem; font-weight: 700; }
+.ccp-ind__v { font-variant-numeric: tabular-nums; font-size: 0.9375rem; }
+.ccp-ind__prev { color: var(--success); }
+.ccp-ind__prev--mal { color: var(--orange); }
 .ccp-ind__s { display: flex; align-items: center; gap: var(--space-1); font-size: 0.75rem; color: var(--on-surface-variant); }
-.ccp-bar { height: 10px; border-radius: var(--radius-full); background: var(--surface-container-high); overflow: hidden; }
-.ccp-bar__fill { height: 100%; background: var(--success); transition: width 0.4s; }
+.ccp-ind__baja { margin-left: auto; }
+.ccp-ind__btn { margin-top: var(--space-1); }
+.ccp-bar { position: relative; height: 12px; border-radius: var(--radius-full); background: var(--surface-container-high); overflow: hidden; }
+/* Zona sana: franja verde clara con bordes en 40 y 90 */
+.ccp-bar__zona { position: absolute; top: 0; bottom: 0; left: 40%; width: 50%; background: color-mix(in srgb, var(--success) 18%, transparent);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--success) 70%, transparent), inset -2px 0 0 color-mix(in srgb, var(--success) 70%, transparent); }
+.ccp-bar__fill { position: relative; height: 100%; background: var(--success); transition: width 0.4s; }
 .ccp-ind--hi .ccp-bar__fill, .ccp-ind--lo .ccp-bar__fill { background: var(--orange); }
 .ccp-ind--vlo .ccp-bar__fill { background: var(--error); }
+/* Vista previa del cuidado: lo que sumaría el botón, rayado (verde si queda en la zona sana, naranja si se pasa) */
+.ccp-bar__prev { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, var(--success) 0 4px, color-mix(in srgb, var(--success) 45%, transparent) 4px 8px); }
+.ccp-bar__prev--mal { background: repeating-linear-gradient(135deg, var(--orange) 0 4px, color-mix(in srgb, var(--orange) 45%, transparent) 4px 8px); }
+.ccp-bar__marcas { position: relative; height: 14px; font-size: 0.6875rem; font-weight: 700; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+.ccp-bar__marcas span { position: absolute; top: 0; transform: translateX(-50%); }
 
-.ccp-btns { display: flex; gap: var(--space-3); flex-wrap: wrap; }
 .ccp-btn--dis { opacity: 0.6; border-style: dashed; }
 
 /* Escena ilustrada por capas (arte V2 de los seis seres vivos, ver arte.ts).
