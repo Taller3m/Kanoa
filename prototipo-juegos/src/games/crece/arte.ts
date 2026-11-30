@@ -29,19 +29,26 @@ const ALTA: Record<IndKey, string> = { agua: 'agua-alta', luz: 'luz-alta', comid
 /** Tamaño del dibujo «joven» respecto del adulto (sale de la normalización de los sprites en diseño). */
 const JOVEN: Record<string, number> = { perro: 0.85, gato: 0.85, pollito: 0.8, frailejon: 0.76, cafe: 0.76, girasol: 0.76 }
 
+export type Reaccion = 'comida' | 'carino'
+export interface Pose { nombre: string; escala: number; estado: string }
+
 /**
- * Sprite que corresponde al momento del juego y la escala a la que se dibuja.
- * - Etapa 1 (bebé/brote): siempre su propio dibujo; los estados se marcan con efectos (se apaga, Zzz).
- * - Etapa 2 (joven): su dibujo si todo está en equilibrio; si no, el sprite de estado del adulto reducido al tamaño joven.
+ * Sprite que corresponde al momento del juego, la escala a la que se dibuja y el estado (para la animación).
+ * - Etapa 1 (bebé/brote): su propio dibujo; los estados se marcan con efectos (se apaga, Zzz, animación).
+ * - Etapa 2 (joven): su dibujo si todo está en equilibrio; si no, su sprite de estado propio («joven-…»).
+ *   Si el ser no tiene sprites de joven, se usa el del adulto reducido al tamaño joven.
  * - Etapa final: el sprite de estado del adulto a tamaño completo.
  * El estado lo decide la necesidad más lejos del rango sano (40 a 90); de noche, después de «Dormir», duerme.
+ * Una reacción (al dar comida o cariño) manda sobre el estado mientras dura, si la etapa tiene ese dibujo.
  */
-export function pose(arte: Arte, slug: string, stage: number, ind: Partial<Record<IndKey, number>>, duerme: boolean): { nombre: string; escala: number } {
-  if (stage <= 0) return { nombre: 'etapa0', escala: 1 }
-  const escala = stage === 1 ? JOVEN[slug] ?? 0.8 : 1
+export function pose(arte: Arte, slug: string, stage: number, ind: Partial<Record<IndKey, number>>, duerme: boolean, reaccion?: Reaccion | null): Pose {
+  const pre = stage <= 0 ? 'etapa0-' : stage === 1 ? 'joven-' : ''
   const estado = duerme ? 'durmiendo' : estadoDe(arte, ind)
-  if (stage === 1 && estado === 'feliz') return { nombre: 'etapa1', escala: 1 }
-  return { nombre: estado, escala }
+  if (reaccion && !duerme && arte[pre + 'reaccion-' + reaccion]) return { nombre: pre + 'reaccion-' + reaccion, escala: 1, estado: 'reaccion-' + reaccion }
+  if (stage <= 0) return { nombre: 'etapa0', escala: 1, estado }
+  if (estado === 'feliz') return { nombre: stage === 1 ? 'etapa1' : 'feliz', escala: 1, estado }
+  if (stage === 1 && arte['joven-' + estado]) return { nombre: 'joven-' + estado, escala: 1, estado }
+  return { nombre: estado, escala: stage === 1 ? JOVEN[slug] ?? 0.8 : 1, estado }
 }
 
 function estadoDe(arte: Arte, ind: Partial<Record<IndKey, number>>): string {
@@ -52,4 +59,15 @@ function estadoDe(arte: Arte, ind: Partial<Record<IndKey, number>>): string {
     if (nombre && arte[nombre] && d > dist) { mejor = nombre; dist = d }
   }
   return mejor
+}
+
+/** Animación del personaje según su estado (clase .ccp-anim--…). */
+export function animDe(estado: string): string {
+  if (estado.startsWith('reaccion-')) return estado === 'reaccion-comida' ? 'nam' : 'timido'
+  if (estado === 'durmiendo') return 'duerme'
+  if (estado === 'comida-baja' || estado === 'agua-baja' || estado === 'luz-alta') return 'temblor'
+  if (estado === 'descanso-bajo' || estado === 'descanso-alto') return 'cabeceo'
+  if (estado === 'comida-alta' || estado === 'agua-alta') return 'pesado'
+  if (estado === 'carino-bajo' || estado === 'luz-baja') return 'suspiro'
+  return 'vivo'
 }

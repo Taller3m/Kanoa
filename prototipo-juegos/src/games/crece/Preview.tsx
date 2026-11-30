@@ -3,7 +3,7 @@ import { Button, Checkbox, Icon } from '../../ui'
 import { CIERRE_DEFECTO, PvDone, PvHeader, PvHelp, PvStart, useHelp, type PreviewProps } from '../preview/Shell'
 import { DIFICULTADES, DURACIONES, INDICADORES, SERES } from './catalogo'
 import type { IndKey } from './catalogo'
-import { arteDe, pose, SOL } from './arte'
+import { animDe, arteDe, pose, SOL } from './arte'
 import { PlacaSer } from './PlacaSer'
 import './pv.css'
 
@@ -73,9 +73,10 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
   const [s, setS] = useState<St>(() => initSt(c.ser, !portal))
   const ovBtn = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<HTMLDivElement>(null)
-  /* Reacción del personaje ilustrado al cuidarlo: salto y el efecto del cuidado (corazones, gotas, brillo del sol o el icono) */
+  /* Reacción del personaje ilustrado al cuidarlo: su dibujo de reacción (comer, cariño) o un salto, y el efecto del cuidado
+     (corazones, gotas, brillo del sol o el icono). `feliz` guarda qué cuidado recibió mientras dura la reacción. */
   const [fx, setFx] = useState<{ k: IndKey; id: number } | null>(null)
-  const [feliz, setFeliz] = useState(false)
+  const [feliz, setFeliz] = useState<IndKey | null>(null)
   const felizT = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(felizT.current), [])
   const arte = arteDe(sv?.arte)
@@ -119,9 +120,9 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
     setS(p => ({ ...p, cr: careCr(p.cr, k) }))
     if (!sirvio || !arte) return
     setFx(f => ({ k, id: (f?.id ?? 0) + 1 }))
-    setFeliz(true)
+    setFeliz(k)
     window.clearTimeout(felizT.current)
-    felizT.current = window.setTimeout(() => setFeliz(false), 900)
+    felizT.current = window.setTimeout(() => setFeliz(null), k === 'comida' || k === 'carino' ? 1800 : 900)
   }
 
   // Rostro del ser vivo sobre la placa redonda de los mensajes (si el ser vivo no tiene rostro, se usa la placa genérica)
@@ -150,7 +151,10 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
   }
 
   // Capas de la escena ilustrada
-  const poseAct = arte ? pose(arte, sv.arte!, st, cr.ind, duerme) : { nombre: '', escala: 1 }
+  const reaccion = feliz === 'comida' || feliz === 'carino' ? feliz : null
+  const poseAct = arte ? pose(arte, sv.arte!, st, cr.ind, duerme, reaccion) : { nombre: '', escala: 1, estado: 'feliz' }
+  // Animación: la de la reacción si hay dibujo de reacción; si no, un salto al cuidarlo; si no, la de su estado
+  const anim = feliz && !duerme && !poseAct.estado.startsWith('reaccion-') ? 'salto' : animDe(poseAct.estado)
   const sol = SOL[sv.arte ?? ''] ?? [50, 10]
   const props: [string, number][] = []
   if (arte) {
@@ -198,8 +202,8 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
             <img className="ccp-fondo ccp-fondo--noche" src={arte.noche} alt="" />
             {fx?.k === 'luz' && <span key={fx.id} className="ccp-sol-brillo" />}
             {props.map(([n, dx]) => <img key={n} className="ccp-capa ccp-prop" src={arte[n]} alt="" style={{ '--dx': dx } as CSSProperties} />)}
-            <div className={'ccp-capa ccp-ser' + (st === 0 && bad ? ' ccp-ser--bad' : '') + (duerme ? ' ccp-ser--duerme' : feliz ? ' ccp-ser--feliz' : '')}>
-              <img src={arte[poseAct.nombre]} alt="" style={{ scale: poseAct.escala }} />
+            <div className={'ccp-capa ccp-ser ccp-anim--' + anim + (st === 0 && bad ? ' ccp-ser--bad' : '')}>
+              <img key={poseAct.nombre + (feliz ? '-' + fx?.id : '')} src={arte[poseAct.nombre]} alt="" style={{ scale: poseAct.escala }} />
               {duerme && st === 0 && <span className="ccp-ser__zz"><span>z</span><span>z</span><span>Z</span></span>}
               {fx && !duerme && (fxImg
                 ? <img key={fx.id} className="ccp-ser__fx ccp-ser__fx--img" src={fxImg} alt="" />
