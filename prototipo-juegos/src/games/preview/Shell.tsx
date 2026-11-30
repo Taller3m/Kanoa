@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Button, IconButton, Modal } from '../../ui'
 import type { Game } from '../types'
+import iniciar from '../../assets/juego-iniciar.svg?raw'
 import './preview.css'
 
 /** Props de la vista previa de cada tipo de juego. El anfitrión crea el componente con `key` = contenido del juego, así que se reinicia solo al cambiar. */
@@ -25,10 +26,11 @@ export function PvHeader({ game, onHelp }: { game: Game; onHelp?: () => void }) 
   )
 }
 
-/** Pantalla inicial «¿Listo para jugar?». */
-export function PvStart({ instr, info, onStart }: { instr: string; info?: string; onStart: () => void }) {
+/** Pantalla inicial «¿Listo para jugar?». `fig` reemplaza la placa de jugar por una ilustración propia del juego. */
+export function PvStart({ instr, info, onStart, fig }: { instr: string; info?: string; onStart: () => void; fig?: ReactNode }) {
   return (
     <div className="pv-center">
+      {fig ?? <div className="pv-fig pv-fig--start" role="img" aria-label="Placa con el símbolo de jugar" dangerouslySetInnerHTML={{ __html: iniciar }} />}
       <h3 className="t-headline-sm pv-title">¿Listo para jugar?</h3>
       <p className="t-body-lg pv-text">{instr}</p>
       {info && <p className="t-body-md pv-muted">{info}</p>}

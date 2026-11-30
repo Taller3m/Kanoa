@@ -35,7 +35,20 @@
 .mep-card--ok .mep-face--front { border: 2px solid var(--success); }
 .mep-face--img { padding: var(--space-1); }
 .mep-face__img { flex: 1; min-height: 0; width: 100%; object-fit: contain; border-radius: var(--radius-sm); }
-.mep-face__ok { position: absolute; top: var(--space-1); right: var(--space-1); color: var(--success); }
+/* Pareja encontrada: la carta queda boca arriba pero atenuada (un velo claro sobre el frente) y el check, encima del velo,
+   es una insignia sólida con anillo claro para que contraste con cualquier color de carta */
+.mep-card--ok .mep-face--front { border-color: color-mix(in srgb, var(--success) 55%, transparent); }
+.mep-card--ok .mep-face--front::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: var(--surface-container-lowest); opacity: .6; animation: mep-ok-veil .3s var(--ease) .35s both; }
+@keyframes mep-ok-veil { from { opacity: 0; } }
+.mep-card--ok .mep-face__img, .mep-card--ok .mep-emo__cara { filter: saturate(.4); }
+.mep-face__ok { position: absolute; z-index: 1; top: var(--space-1); right: var(--space-1); display: grid; place-items: center;
+  width: 32px; height: 32px; border-radius: 50%; background: var(--success); color: var(--surface-container-lowest);
+  box-shadow: 0 0 0 3px var(--surface-container-lowest), 0 2px 6px color-mix(in srgb, var(--on-surface) 25%, transparent);
+  animation: mep-ok-pop .4s cubic-bezier(.34, 1.56, .64, 1) .35s both; }
+.mep-face__ok .ds-icon { font-weight: 700; font-variation-settings: 'wght' 700; }
+@keyframes mep-ok-pop { from { transform: scale(0); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mep-face__ok { animation: none; } .mep-card--ok .mep-face--front::after { animation: none; } }
 /* Color del frente por pareja: la paleta de Crear juegos (azul, morado, verde, naranja, turquesa, rojo, amarillo) */
 .mep-hue--0 { background: var(--blue-soft); color: var(--on-blue-soft); }
 .mep-hue--1 { background: var(--indigo-soft); color: var(--on-indigo-soft); }
@@ -71,6 +84,12 @@
 .mep-medal { width: 264px; --mc1: #EDC456; --mc2: #D29E27; --mn: #7A4E00; --mt: #553600; --rb1: #D64545; --rb2: #A82F2F; }
 .mep-medal__fig { display: block; }
 .mep-medal__fig svg { display: block; width: 100%; height: auto; font-family: inherit; }
+/* Sello de partida perdida: mismo sello que el crucigrama completado, en ámbar */
+.mep-lost__fig { width: 160px; --ck1: #F5C842; --ck2: #D29E27; }
+.mep-lost__fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mep-lost__fig .kl-ck-sello { transform-origin: 120px 104px; animation: mep-lost-pop .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes mep-lost-pop { from { transform: scale(.4) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mep-lost__fig .kl-ck-sello { animation: none; } }
 /* La copa es solo para el primer puesto */
 .mep-medal:not(.mep-medal--oro) .kl-copa { display: none; }
 .mep-medal--bronce { color: var(--orange-soft); --mc1: #E0A06A; --mc2: #A8602A; --mn: #5C2F0C; --mt: #4A2508; --rb1: #3FA57A; --rb2: #2B7A58; }

@@ -6,6 +6,8 @@ import { MEMO_GRID, fixMemo, lvSync } from './defaults'
 import { parOk } from './rules'
 import type { MemoData, MemoItem } from './types'
 import personaje from '../../assets/personaje-logro.svg?raw'
+import sinIntentos from '../../assets/juego-intentos.svg?raw'
+import sinTiempo from '../../assets/juego-tiempo.svg?raw'
 import './pv.css'
 
 const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(' ')
@@ -171,7 +173,7 @@ export function MemoPreview({ game, onClose }: PreviewProps) {
                                             {f.audio && <Icon name="music_note" size={28} />}
                       {f.cara && <CaraSvg emo={f.cara} className="mep-emo__cara" />}
                       {!f.img && <span className={f.cara ? 'mep-emo__nombre' : undefined}>{f.txt}</span>}
-                      {mt && <Icon name="check_circle" size={20} className="mep-face__ok" />}
+                      {mt && <span className="mep-face__ok"><Icon name="check" size={22} /></span>}
                     </span>
                   </span>
                 </button>
@@ -229,7 +231,11 @@ export function MemoPreview({ game, onClose }: PreviewProps) {
                   dangerouslySetInnerHTML={{ __html: figura }} />
               </div>
             </div>
-          ) : undefined}
+          ) : (
+            <div className="mep-lost__fig" role="img"
+              aria-label={s.lostWhy === 'tiempo' ? 'Sello con un reloj de arena: se acabó el tiempo' : 'Sello con una flecha circular: puedes volver a intentarlo'}
+              dangerouslySetInnerHTML={{ __html: s.lostWhy === 'tiempo' ? sinTiempo : sinIntentos }} />
+          )}
           onNext={lvMid ? nextLv : undefined} nextLabel={`IR AL NIVEL ${lvAt + 2}`}
           onReplay={lvMid ? undefined : replay} onHome={lvMid ? undefined : onClose} />
       )}

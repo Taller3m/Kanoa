@@ -8,3 +8,11 @@
 .pv-muted { margin: 0; color: var(--muted); }
 .pv-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; margin-top: var(--space-2); }
 .pv-stage { min-width: 0; }
+
+/* Ilustración de la pantalla «¿Listo para jugar?»: misma placa redonda que el cierre (ver memo/pv.css .mep-lost__fig), en turquesa */
+.pv-fig { width: 160px; }
+.pv-fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pv-fig--start { --ck1: #3DAABC; --ck2: #2E8B9A; }
+.pv-fig .kl-ck-sello { transform-origin: 120px 104px; animation: pv-fig-pop .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes pv-fig-pop { from { transform: scale(.4) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pv-fig .kl-ck-sello { animation: none; } }
