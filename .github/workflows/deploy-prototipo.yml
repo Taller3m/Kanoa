@@ -1,7 +1,8 @@
-# Publica el prototipo de juegos en GitHub Pages para que todo el equipo pueda verlo sin instalar nada.
-# Pages sirve la rama gh-pages: este workflow compila prototipo-juegos y reemplaza el contenido de esa rama.
-# Se ejecuta en cada push a master o a feature/prototipo-juegos que toque el prototipo, o a mano desde la pestaña Actions.
-name: Desplegar prototipo
+# Publica el PROTOTIPO DE JUEGOS en GitHub Pages → https://taller3m.github.io/Kanoa/
+# Pages sirve la rama gh-pages. Este flujo solo reemplaza la raíz del sitio y NUNCA toca la carpeta aplicacion/,
+# que es de la aplicación Kanoa Lab y la publica su propio flujo (deploy-aplicacion.yml).
+# Se ejecuta en cada push a master o feature/prototipo-juegos que toque el prototipo, o a mano desde Actions.
+name: Desplegar prototipo de juegos
 
 on:
   push:
@@ -13,7 +14,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: pages
+  group: pages-prototipo
   cancel-in-progress: true
 
 jobs:
@@ -29,13 +30,26 @@ jobs:
       - name: Compilar
         working-directory: prototipo-juegos
         run: npm ci && npm run build
-      - name: Publicar en gh-pages
-        working-directory: prototipo-juegos/dist
+      - name: Publicar en gh-pages (sin tocar aplicacion/)
+        env:
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
         run: |
-          touch .nojekyll
-          git init -q -b gh-pages
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -q -m "Despliega el prototipo (${GITHUB_REF_NAME} @ ${GITHUB_SHA::7})"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          DIST="$PWD/prototipo-juegos/dist"
+          # Reintenta por si el flujo de la aplicación publica al mismo tiempo.
+          for intento in 1 2 3 4 5; do
+            rm -rf pub
+            git clone -q --depth 1 --branch gh-pages "$REPO_URL" pub
+            cd pub
+            # Borra todo lo del prototipo anterior, conservando .git y la carpeta de la aplicación.
+            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name aplicacion -exec rm -rf {} +
+            cp -r "$DIST"/. .
+            touch .nojekyll
+            git add -A
+            if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+            git commit -q -m "Despliega el prototipo de juegos (${GITHUB_REF_NAME} @ ${GITHUB_SHA::7})"
+            if git push -q origin gh-pages; then exit 0; fi
+            cd ..; echo "gh-pages cambió mientras publicaba; reintento ($intento)"; sleep 5
+          done
+          exit 1

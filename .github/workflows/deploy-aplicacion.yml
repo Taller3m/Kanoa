@@ -1,0 +1,55 @@
+# Publica la APLICACIÓN KANOA LAB en GitHub Pages → https://taller3m.github.io/Kanoa/aplicacion/
+# Pages sirve la rama gh-pages. Este flujo solo reemplaza la carpeta aplicacion/ y NUNCA toca el resto del sitio,
+# que es del prototipo de juegos y lo publica su propio flujo (deploy-prototipo.yml).
+# Se ejecuta en cada push a master o diseño/aplicacion que toque la aplicación, o a mano desde Actions.
+name: Desplegar aplicación Kanoa Lab
+
+on:
+  push:
+    branches: [master, diseño/aplicacion]
+    paths: ['aplicacion-kanoa-lab/**', '.github/workflows/deploy-aplicacion.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-aplicacion
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: aplicacion-kanoa-lab/package-lock.json
+      - name: Compilar
+        working-directory: aplicacion-kanoa-lab
+        run: npm ci && npm run build
+      - name: Publicar en gh-pages/aplicacion (sin tocar el prototipo)
+        env:
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          DIST="$PWD/aplicacion-kanoa-lab/dist"
+          # Reintenta por si el flujo del prototipo publica al mismo tiempo.
+          for intento in 1 2 3 4 5; do
+            rm -rf pub
+            git clone -q --depth 1 --branch gh-pages "$REPO_URL" pub
+            cd pub
+            rm -rf aplicacion
+            mkdir aplicacion
+            cp -r "$DIST"/. aplicacion/
+            touch .nojekyll
+            git add -A
+            if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+            git commit -q -m "Despliega la aplicación Kanoa Lab (${GITHUB_REF_NAME} @ ${GITHUB_SHA::7})"
+            if git push -q origin gh-pages; then exit 0; fi
+            cd ..; echo "gh-pages cambió mientras publicaba; reintento ($intento)"; sleep 5
+          done
+          exit 1
