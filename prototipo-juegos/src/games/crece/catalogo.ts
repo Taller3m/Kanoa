@@ -1,9 +1,9 @@
-import imgCafe from '../../assets/crece-cafe-cara.svg'
-import imgFrailejon from '../../assets/crece-frailejon-cara.svg'
-import imgGato from '../../assets/crece-gato-cara.svg'
-import imgGirasol from '../../assets/crece-girasol-cara.svg'
-import imgPerro from '../../assets/crece-perro-cara.svg'
-import imgPollito from '../../assets/crece-pollito-cara.svg'
+import imgCafe from '../../assets/crece/cafe/portada.webp'
+import imgFrailejon from '../../assets/crece/frailejon/portada.webp'
+import imgGato from '../../assets/crece/gato/portada.webp'
+import imgGirasol from '../../assets/crece/girasol/portada.webp'
+import imgPerro from '../../assets/crece/perro/portada.webp'
+import imgPollito from '../../assets/crece/pollito/portada.webp'
 
 /** Catálogo de «Crece conmigo» (equivale a J_IND, J_SV, J_DIF y J_DUR del prototipo original). */
 export type IndKey = 'agua' | 'luz' | 'comida' | 'carino' | 'descanso'
@@ -21,7 +21,7 @@ export interface SerVivo {
   tipo: 'Planta' | 'Animal'
   /** Ilustración por etapa (emoji). */
   g: [string, string, string]
-  /** Rostro ilustrado para la portada del paso 2; si falta, se usa el emoji de la última etapa. */
+  /** Rostro para la portada (tarjeta del paso 2 y placas de los mensajes), recortado del dibujo adulto; si falta, se usa el emoji de la última etapa. */
   img?: string
   /** Carpeta del arte por capas en src/assets/crece/ (fondos día/noche, sprites por estado y props; ver arte.ts). Si falta, se usa el emoji de cada etapa. */
   arte?: string
@@ -50,6 +50,7 @@ export const GRUPOS_SERES: [string, SerVivo['tipo']][] = [['Plantas', 'Planta'],
 
 export const REGLAS_CRECE = [
   'Cada necesidad va de 0 a 100, empieza en 60 y cada toque suma 15.',
+  'Los animales deben dormir todas las noches: «Dormir» repone 40 de descanso (hasta 90). Si no duermen, ese día no cuenta y al amanecer el descanso baja el doble.',
   'El día cuenta para crecer si al terminar todas las necesidades están entre 40 y 90; la falta y el exceso no suman.',
   'El último 30 % del día es de noche: las plantas no reciben luz y los animales solo duermen de noche.',
   'El ser vivo no muere: si una necesidad queda en 0 dos días seguidos, aparece «¡[Personaje] te necesita!» y se reintenta la etapa.',

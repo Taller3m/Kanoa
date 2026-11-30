@@ -16,6 +16,11 @@ interface St { cr: Cr; started: boolean; done: boolean; fast: boolean; son: bool
 
 /** Cuánto suma cada cuidado (dormir es una vez por noche y suma más). */
 const SUMA: Record<IndKey, number> = { agua: 15, luz: 15, comida: 15, carino: 15, descanso: 40 }
+/** Dormir repone el descanso hasta 90 como máximo: dormir bien nunca deja al animal «pasado» de descanso. */
+const TOPE_SUENO = 90
+const dormir = (x: number) => Math.max(x, Math.min(TOPE_SUENO, x + SUMA.descanso))
+/** Desde aquí (fracción del día) es de noche. */
+const NOCHE = 0.7
 const LOWM: Record<IndKey, string> = { agua: 'Tengo sed', luz: 'Necesito luz', comida: 'Tengo hambre', carino: 'Quiero cariño', descanso: 'Tengo sueño' }
 const HIM: Record<IndKey, string> = { agua: '¡Demasiada agua!', luz: '¡Demasiada luz!', comida: '¡Estoy lleno!', carino: '¡Ya fue mucho cariño!', descanso: '¡Ya descansé!' }
 
@@ -32,11 +37,18 @@ function tickCr(prev: Cr, ser: string, difName: string, dur: number, fast: boole
   const sv = SERES[ser], dif = DIFICULTADES[difName] ?? DIFICULTADES.Normal, need = DURACIONES[dur] ?? DURACIONES[8]
   const cr: Cr = { ...prev, ind: { ...prev.ind }, zero: { ...prev.zero } }
   if (cr.bubbleLeft > 0) { cr.bubbleLeft -= 1; if (cr.bubbleLeft === 0) cr.bubble = '' }
+  const antes = cr.t
   cr.t += 0.5 * (fast ? 4 : 1) / dif[0]
+  const duerme = cr.ind.descanso !== undefined
+  // Al caer la noche, el animal avisa que es hora de dormir
+  if (duerme && antes < NOCHE && cr.t >= NOCHE && cr.t < 1 && !cr.slept) { cr.bubble = '¡Ya es de noche! Es hora de dormir.'; cr.bubbleLeft = 6 }
   if (cr.t >= 1) {
     const ks = Object.keys(cr.ind) as IndKey[]
-    const ok = ks.every(k => cr.ind[k]! >= 40 && cr.ind[k]! <= 90)
-    ks.forEach(k => { cr.ind[k] = Math.max(0, Math.round(cr.ind[k]! - sv.cons[k]! * dif[1])) })
+    // Los animales deben dormir todas las noches: si no durmió, el día no cuenta y el descanso baja el doble
+    const sinDormir = duerme && !cr.slept
+    const ok = !sinDormir && ks.every(k => cr.ind[k]! >= 40 && cr.ind[k]! <= 90)
+    ks.forEach(k => { cr.ind[k] = Math.max(0, Math.round(cr.ind[k]! - sv.cons[k]! * dif[1] * (k === 'descanso' && sinDormir ? 2 : 1))) })
+    if (sinDormir) { cr.bubble = 'No dormí anoche… estoy muy cansado.'; cr.bubbleLeft = 8 }
     let help = false
     ks.forEach(k => { cr.zero[k] = cr.ind[k] === 0 ? (cr.zero[k] || 0) + 1 : 0; if (cr.zero[k]! >= 2) help = true })
     cr.day += 1; cr.t = 0; cr.slept = false
@@ -48,13 +60,13 @@ function tickCr(prev: Cr, ser: string, difName: string, dur: number, fast: boole
 
 function careCr(prev: Cr, k: IndKey): Cr {
   if (prev.ov) return prev
-  const cr: Cr = { ...prev, ind: { ...prev.ind }, zero: { ...prev.zero } }, night = cr.t >= 0.7
+  const cr: Cr = { ...prev, ind: { ...prev.ind }, zero: { ...prev.zero } }, night = cr.t >= NOCHE
   let bubble = ''
   if (k === 'luz' && night) bubble = 'De noche no hay sol. Espera a que amanezca.'
   else if (k === 'descanso') {
     if (!night) bubble = 'Solo puedo dormir de noche.'
     else if (cr.slept) bubble = 'Ya dormí esta noche.'
-    else { cr.ind.descanso = Math.min(100, (cr.ind.descanso ?? 0) + SUMA.descanso); cr.slept = true }
+    else { cr.ind.descanso = dormir(cr.ind.descanso ?? 0); cr.slept = true }
   } else cr.ind[k] = Math.min(100, (cr.ind[k] ?? 0) + SUMA[k])
   cr.bubble = bubble; cr.bubbleLeft = bubble ? 5 : 0
   return cr
@@ -106,7 +118,7 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
   const cr = s.cr
   const need = DURACIONES[c.dur] ?? DURACIONES[8]
   const dif = DIFICULTADES[c.dif] ?? DIFICULTADES.Normal
-  const night = cr.t >= 0.7
+  const night = cr.t >= NOCHE
   const pers = (c.pers || '').trim() || c.ser
   const ks = Object.keys(cr.ind) as IndKey[]
   const bad = ks.some(k => cr.ind[k]! < 20 || cr.ind[k]! > 90)
@@ -260,7 +272,8 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
           const x = cr.ind[k]!, e = estado(x), nom = INDICADORES[k][0] + ' ' + INDICADORES[k][1]
           const dis = (k === 'luz' && night) || (k === 'descanso' && (!night || cr.slept))
           const suma = SUMA[k], baja = Math.round(sv.cons[k]! * dif[1])
-          const prev = previa === k && !dis ? Math.min(100, x + suma) : null
+          const prev = previa === k && !dis ? (k === 'descanso' ? dormir(x) : Math.min(100, x + suma)) : null
+          const ahora = k === 'descanso' && night && !cr.slept
           const prevOk = prev !== null && prev >= 40 && prev <= 90
           return (
             <div key={k} className={'ccp-ind ' + e.cls}>
@@ -274,13 +287,14 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
                 {prev !== null && prev > x && <div className={'ccp-bar__prev' + (prevOk ? '' : ' ccp-bar__prev--mal')} style={{ left: x + '%', width: prev - x + '%' }} />}
               </div>
               <div className="ccp-bar__marcas" aria-hidden="true"><span style={{ left: '40%' }}>40</span><span style={{ left: '90%' }}>90</span></div>
-              <div className="ccp-ind__s"><Icon name={e.icon} size={16} />{e.t}<span className="ccp-ind__baja">{'Baja ' + baja + ' por día'}</span></div>
-              <Button variant="outline" size="small" className={'ccp-ind__btn' + (dis ? ' ccp-btn--dis' : '')} aria-disabled={dis || undefined}
-                title={k === 'descanso' ? 'Solo de noche, una vez por noche' : undefined}
+              <div className="ccp-ind__s"><Icon name={e.icon} size={16} />{e.t}
+                <span className="ccp-ind__baja">{k === 'descanso' ? 'Baja ' + baja + ' por día (' + baja * 2 + ' sin dormir)' : 'Baja ' + baja + ' por día'}</span></div>
+              <Button variant={ahora ? 'fill' : 'outline'} size="small" className={'ccp-ind__btn' + (dis ? ' ccp-btn--dis' : '') + (ahora ? ' ccp-ind__btn--ahora' : '')} aria-disabled={dis || undefined}
+                title={k === 'descanso' ? 'Solo de noche, una vez por noche. Repone hasta 90.' : undefined}
                 onMouseEnter={() => setPrevia(k)} onMouseLeave={() => setPrevia(p => (p === k ? null : p))}
                 onFocus={() => setPrevia(k)} onBlur={() => setPrevia(p => (p === k ? null : p))}
                 onClick={() => cuidar(k)}>
-                {INDICADORES[k][2] + ' +' + suma}
+                {INDICADORES[k][2] + ' +' + suma + (k === 'descanso' ? ' (máx. ' + TOPE_SUENO + ')' : '')}
               </Button>
             </div>
           )

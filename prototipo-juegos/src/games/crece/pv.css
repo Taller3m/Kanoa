@@ -172,3 +172,8 @@
 
 /* Placa con el rostro dentro de la tarjeta superpuesta (creció / te necesita): más chica que en las pantallas completas */
 .ccp-placa--chica .pv-fig { width: 112px; }
+
+/* De noche, si el animal no ha dormido, el botón «Dormir» se destaca y late suave para que no se olvide */
+.ccp-ind__btn--ahora { animation: ccp-ahora 1.6s ease-in-out infinite; }
+@keyframes ccp-ahora { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 22%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .ccp-ind__btn--ahora { animation: none; } }
