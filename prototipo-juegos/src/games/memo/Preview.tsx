@@ -173,7 +173,7 @@ export function MemoPreview({ game, onClose }: PreviewProps) {
                                             {f.audio && <Icon name="music_note" size={28} />}
                       {f.cara && <CaraSvg emo={f.cara} className="mep-emo__cara" />}
                       {!f.img && <span className={f.cara ? 'mep-emo__nombre' : undefined}>{f.txt}</span>}
-                      {mt && <span className="mep-face__ok"><Icon name="check" size={22} /></span>}
+                      {mt && <span className="mep-face__ok"><Icon name="check" size={18} /></span>}
                     </span>
                   </span>
                 </button>
