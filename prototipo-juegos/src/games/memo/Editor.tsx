@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } 
 import type { EditorProps } from '../types'
 import { Button, ConfirmDialog, Icon, IconButton, Select, Switch, Tabs, TextField } from '../../ui'
 import { EMOCIONES, repVisible } from './catalog'
-import { CaraSvg, emoTone } from './Cara'
+import { CaraEmo, emoTone } from './Cara'
 import {
   MEMO_GRID, MEMO_MAX_NIVELES, MEMO_MODOS, MEMO_PAREJAS,
   blankItem, blankItemTipo, defA, defB, lvLoad, lvSync, memoNiveles, syncRep,
@@ -380,7 +380,7 @@ export function MemoEditor({ game, update, toast }: EditorProps) {
             options={EMOCIONES.map((e) => ({ value: e, label: e }))}
             onChange={(e) => { const x = e.target.value; IP(k, (o) => { o.a.v = x }) }} />
           {rep === 'Emoji' && !!it.a.v && (
-            <span className={cx('me-emo', emoTone(it.a.v))} role="img" aria-label={it.a.v} title={it.a.v}><CaraSvg emo={it.a.v} /></span>
+            <span className={cx('me-emo', emoTone(it.a.v))} role="img" aria-label={it.a.v} title={it.a.v}><CaraEmo emo={it.a.v} /></span>
           )}
           {rep === 'Imagen' && (
             <button type="button" className={cx('me-file me-file--emo', it.a.img && 'me-file--set')}

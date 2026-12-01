@@ -1,4 +1,4 @@
-/** Catálogo de emociones (contenido): cada una tiene su cara ilustrada (caras.ts) y una categoría de color. */
+/** Catálogo de emociones (contenido): cada una tiene su ilustración (Cara.tsx, assets/memoria/emociones) y una categoría de color. */
 export const EMOCIONES = [
   'Serenidad', 'Alegría', 'Éxtasis', 'Aceptación', 'Confianza', 'Admiración',
   'Aprensión', 'Miedo', 'Terror', 'Distracción', 'Sorpresa', 'Asombro',

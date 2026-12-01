@@ -61,8 +61,11 @@
 /* Carta de emoción: la carta es el cuerpo de la cara (color de su categoría, emo.css) y el nombre va en el pecho */
 .mep-face--emo { container-type: inline-size; justify-content: flex-start; gap: 0; padding: 0; overflow: hidden; border-color: color-mix(in srgb, var(--emo-ink) 22%, transparent); }
 .mep-face--front.kl-emo { background: var(--emo-bg); color: var(--emo-ink); }
-.mep-emo__cara { display: block; width: 100%; aspect-ratio: 1; flex: none; }
-.mep-emo__nombre { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; padding: 0 var(--space-1) var(--space-2);
+.mep-emo__cara { display: block; width: 100%; aspect-ratio: 1; flex: none; object-fit: cover; object-position: top; user-select: none; }
+/* El nombre va en su propia franja (tono más claro de la categoría y una línea arriba): así el corte se lee recto aunque
+   el busto no llene el ancho, por ejemplo cuando el personaje abre los brazos (Sorpresa, Éxtasis). */
+.mep-emo__nombre { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; padding: var(--space-1) var(--space-1) var(--space-2);
+  background: color-mix(in srgb, var(--emo-bg) 45%, #FFFFFF); border-top: 1.5px solid color-mix(in srgb, var(--emo-ink) 28%, transparent);
   font: 800 clamp(13px, 12.5cqi, 18px)/1.1 var(--font-family); letter-spacing: .2px; color: var(--emo-ink); }
 
 /* Mensaje al encontrar pareja */

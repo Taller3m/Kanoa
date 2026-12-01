@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button, Icon, Message } from '../../ui'
 import { CIERRE_DEFECTO, PvDone, PvHeader, PvHelp, PvStart, useHelp, type PreviewProps } from '../preview/Shell'
-import { CaraSvg, emoTone } from './Cara'
+import { CaraEmo, emoTone } from './Cara'
 import { MEMO_GRID, fixMemo, lvSync } from './defaults'
 import { parOk } from './rules'
 import type { MemoData, MemoItem } from './types'
@@ -175,7 +175,7 @@ export function MemoPreview({ game, onClose }: PreviewProps) {
                     <span className={cx('mep-face mep-face--front', f.cara ? cx('mep-face--emo', emoTone(f.cara)) : `mep-hue--${c.pid % 7}`, f.img && 'mep-face--img')}>
                       {f.img && <img className="mep-face__img" src={f.img} alt="" />}
                                             {f.audio && <Icon name="music_note" size={28} />}
-                      {f.cara && <CaraSvg emo={f.cara} className="mep-emo__cara" />}
+                      {f.cara && <CaraEmo emo={f.cara} className="mep-emo__cara" />}
                       {!f.img && <span className={f.cara ? 'mep-emo__nombre' : undefined}>{f.txt}</span>}
                       {mt && <span className="mep-face__ok"><Icon name="check" size={18} /></span>}
                     </span>
