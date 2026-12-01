@@ -90,8 +90,6 @@
 .mep-lost__fig .kl-ck-sello { transform-origin: 120px 104px; animation: mep-lost-pop .5s cubic-bezier(.34, 1.56, .64, 1) both; }
 @keyframes mep-lost-pop { from { transform: scale(.4) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .mep-lost__fig .kl-ck-sello { animation: none; } }
-/* La copa es solo para el primer puesto */
-.mep-medal:not(.mep-medal--oro) .kl-copa { display: none; }
 .mep-medal--bronce { color: var(--orange-soft); --mc1: #E0A06A; --mc2: #A8602A; --mn: #5C2F0C; --mt: #4A2508; --rb1: #3FA57A; --rb2: #2B7A58; }
 .mep-medal--plata { color: var(--surface-container-high); --mc1: #E2E7EB; --mc2: #98A4AE; --mn: #3E4A54; --mt: #2B353D; --rb1: #4C86E8; --rb2: #2F5DB5; }
 .mep-medal--oro { color: var(--prevent-container); }

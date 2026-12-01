@@ -6,6 +6,9 @@ import { MEMO_GRID, fixMemo, lvSync } from './defaults'
 import { parOk } from './rules'
 import type { MemoData, MemoItem } from './types'
 import personaje from '../../assets/personaje-logro.svg?raw'
+import figBronce from '../../assets/memoria/personaje-bronce.webp'
+import figPlata from '../../assets/memoria/personaje-plata.webp'
+import figOro from '../../assets/memoria/personaje-oro.webp'
 import sinIntentos from '../../assets/juego-intentos.svg?raw'
 import sinTiempo from '../../assets/juego-tiempo.svg?raw'
 import './pv.css'
@@ -20,7 +23,8 @@ interface S {
 }
 
 const MEDAL = { Bronce: 'mep-medal--bronce', Plata: 'mep-medal--plata', Oro: 'mep-medal--oro' } as const
-const MEDAL_N = { Bronce: 3, Plata: 2, Oro: 1 } as const
+/** Personaje de cierre por medalla (misma línea gráfica que Crece conmigo); con oro sostiene la copa */
+const MEDAL_FIG = { Bronce: figBronce, Plata: figPlata, Oro: figOro } as const
 
 /** Dorso por defecto: el símbolo de Kanoa (la K con su punto) dentro de un círculo, con los colores del logo. */
 function DorsoK() {
@@ -120,7 +124,7 @@ export function MemoPreview({ game, onClose }: PreviewProps) {
   const medalName = lvMid ? (lvN === 3 ? (['Bronce', 'Plata'] as const)[lvAt]! : 'Plata') : 'Oro'
   /* El nombre de la medalla va en la cinta del personaje; con nivel el texto es más largo y baja de tamaño */
   const cinta = `MEDALLA DE ${medalName.toUpperCase()}${lvN > 1 ? ` · NIVEL ${lvAt + 1}` : ''}`
-  const figura = personaje.replaceAll('{{N}}', String(MEDAL_N[medalName])).replace('{{T}}', cinta)
+  const figura = personaje.replace('{{IMG}}', MEDAL_FIG[medalName]).replace('{{T}}', cinta)
     .replace('{{FS}}', lvN > 1 ? '10' : '13').replace('{{DY}}', lvN > 1 ? '-0.9' : '0')
   const instr = (game.desc || '').trim() || 'Voltea dos cartas a la vez y encuentra todas las parejas.'
   const mmin = L.tiempo.on ? L.tiempo.min : 0
