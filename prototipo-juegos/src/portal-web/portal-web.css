@@ -43,7 +43,7 @@ a.pw-nav__item:hover { background: var(--surface-tint-8-); }
 
 /* Recuadro del juego: molde del bloque Tablero BI (radio 20, sin borde) con el MISMO fondo de la ventana de
    vista previa (.ds-modal → --surface-container-low), para que el juego publicado se vea igual que en la administración. */
-.pw-juego { padding: var(--space-5); border-radius: var(--radius-md); background: var(--surface-container-low); }
+.pw-juego { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-5); border-radius: var(--radius-md); background: var(--surface-container-low); }
 .pw-otro { padding: var(--space-7) var(--space-5); border: 1px dashed var(--outline); border-radius: var(--radius-md); color: var(--paragraph); text-align: center; }
 
 /* Variante de error del bloque (2374:35005) */

@@ -17,17 +17,21 @@ export function BloqueJuego({ bloque, onIrAlInicio }: { bloque: Extract<BloquePu
   const tid = useId()
   return (
     <section className="pw-bloque" aria-labelledby={bloque.titulo ? tid : undefined} aria-label={bloque.titulo ? undefined : juego?.nombre ?? 'Juego'}>
-      {bloque.titulo && <h2 className="pw-bloque__titulo" id={tid}>{bloque.titulo}</h2>}
       {juego ? (
+        // El título del bloque va dentro del recuadro, como en la ventana de vista previa.
         <div className="pw-juego">
+          {bloque.titulo && <h2 className="pw-bloque__titulo" id={tid}>{bloque.titulo}</h2>}
           <PreviewHost game={juego} onClose={onIrAlInicio} portal />
         </div>
       ) : (
         // Variante de error del bloque: no hay ningún juego que se pueda mostrar.
-        <div className="pw-error" role="status">
-          <Icon name="warning" size={147} className="pw-error__ico" />
-          <p className="pw-error__titulo">No fue posible cargar el juego en este momento. Intenta nuevamente más tarde.</p>
-        </div>
+        <>
+          {bloque.titulo && <h2 className="pw-bloque__titulo" id={tid}>{bloque.titulo}</h2>}
+          <div className="pw-error" role="status">
+            <Icon name="warning" size={147} className="pw-error__ico" />
+            <p className="pw-error__titulo">No fue posible cargar el juego en este momento. Intenta nuevamente más tarde.</p>
+          </div>
+        </>
       )}
     </section>
   )
