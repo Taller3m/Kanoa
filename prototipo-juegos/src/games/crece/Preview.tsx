@@ -124,10 +124,11 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
   const night = cr.t >= NOCHE
   const pers = (c.pers || '').trim() || c.ser
   const ks = Object.keys(cr.ind) as IndKey[]
-  const bad = ks.some(k => cr.ind[k]! < 20 || cr.ind[k]! > 90)
+  const fin = cr.stage >= 2
+  // En la etapa final se celebra: el adulto se ve feliz aunque el consumo del último día haya bajado alguna necesidad
+  const bad = !fin && ks.some(k => cr.ind[k]! < 20 || cr.ind[k]! > 90)
   const low = ks.find(k => cr.ind[k]! < 40), high = ks.find(k => cr.ind[k]! > 90)
   const bubble = cr.bubble || (high ? HIM[high] : low ? LOWM[low] : '')
-  const fin = cr.stage >= 2
   const st = Math.min(cr.stage, 2)
   const instr = (game.desc || '').trim() || 'Cuida a tu ser vivo: mantén sus necesidades en equilibrio para que crezca.'
   const patch = (o: Partial<St>) => setS(p => ({ ...p, ...o }))
@@ -171,7 +172,7 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
 
   // Capas de la escena ilustrada
   const reaccion = feliz === 'comida' || feliz === 'carino' ? feliz : null
-  const poseAct = arte ? pose(arte, sv.arte!, st, cr.ind, duerme, reaccion) : { nombre: '', escala: 1, estado: 'feliz', propio: true }
+  const poseAct = arte ? pose(arte, sv.arte!, st, fin ? Object.fromEntries(ks.map(k => [k, 60])) : cr.ind, duerme, reaccion) : { nombre: '', escala: 1, estado: 'feliz', propio: true }
   // Animación: la de la reacción si hay dibujo de reacción; si no, un salto al cuidarlo; si no, la de su estado
   const anim = feliz && !duerme && !poseAct.estado.startsWith('reaccion-') ? 'salto' : animDe(poseAct.estado)
   const sol = SOL[sv.arte ?? ''] ?? [50, 10]
@@ -264,7 +265,8 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
             <div className="ccp-final__t">{'¡' + pers + ' ya es ' + sv.et[2].toLowerCase() + '!'}</div>
             <div className="ccp-final__d">{(c.msgs[1] || '').trim() || sv.msg[1] || ''}</div>
           </div>
-          <Button onClick={() => patch({ done: true })}>VER RESULTADO</Button>
+          {/* Recibe el foco como la ventana de cambio de etapa (el overlay no se muestra en la etapa final) */}
+          <div ref={ovBtn}><Button onClick={() => patch({ done: true })}>VER RESULTADO</Button></div>
         </div>
       )}
 
