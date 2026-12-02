@@ -1,6 +1,7 @@
 import { Button, Icon, Panel, Select, StatusTag, TextField } from '../ui'
 import { ActionMenu } from './ActionMenu'
 import { estadoDe, tipoInfo } from '../games/registry'
+import { fechaCorta } from '../games/base'
 import type { Game } from '../games/types'
 
 export interface ListaProps {
@@ -44,12 +45,12 @@ export function Lista(p: ListaProps) {
       <div className="table-wrap">
         <table className="ds-table">
           <thead>
-            <tr><th scope="col">Título del juego</th><th scope="col">Estado</th><th scope="col">Autor</th><th scope="col">Fecha de modificación</th><th scope="col"><span className="sr-only">Acciones</span></th></tr>
+            <tr><th scope="col">Título del juego</th><th scope="col">Estado</th><th scope="col">Autor</th><th scope="col">Fecha de creación</th><th scope="col">Fecha de modificación</th><th scope="col"><span className="sr-only">Acciones</span></th></tr>
           </thead>
           <tbody>
             {p.games.length === 0 ? (
               <tr className="table-empty">
-                <td colSpan={5}>
+                <td colSpan={6}>
                   <div className="empty">
                     <Icon name="sports_esports" size={36} />
                     <h2 className="t-section">Aún no has creado ningún juego</h2>
@@ -60,7 +61,7 @@ export function Lista(p: ListaProps) {
               </tr>
             ) : rows.length === 0 ? (
               <tr className="table-empty">
-                <td colSpan={5}><div className="empty"><p className="t-body-md">No se encontraron juegos con los criterios de búsqueda seleccionados.</p></div></td>
+                <td colSpan={6}><div className="empty"><p className="t-body-md">No se encontraron juegos con los criterios de búsqueda seleccionados.</p></div></td>
               </tr>
             ) : (
               rows.map((g) => {
@@ -70,12 +71,13 @@ export function Lista(p: ListaProps) {
                     <td>
                       <div className="gname">
                         <span className={`tile tile--${t.tone}`} title={g.tipo}><Icon name={t.icon} size={20} /></span>
-                        <div><strong className="t-title-sm">{g.nombre}</strong><small>{g.tipo} · Creado el {g.fecha}</small></div>
+                        <div><strong className="t-title-sm">{g.nombre}</strong><small>{g.tipo}</small></div>
                       </div>
                     </td>
                     <td><EstadoTag game={g} /></td>
                     <td>{g.autor}</td>
-                    <td>{g.editada}</td>
+                    <td>{fechaCorta(g.fecha)}</td>
+                    <td>{fechaCorta(g.editada)}</td>
                     <td style={{ textAlign: 'right' }}>
                       <ActionMenu label={`Acciones del juego ${g.nombre}`} actions={[
                         { label: 'Editar', icon: 'edit', onClick: () => p.onEditar(g) },
