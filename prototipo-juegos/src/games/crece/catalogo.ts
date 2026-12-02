@@ -50,7 +50,7 @@ export const GRUPOS_SERES: [string, SerVivo['tipo']][] = [['Plantas', 'Planta'],
 
 export const REGLAS_CRECE = [
   'Cada necesidad va de 0 a 100, empieza en 60 y cada toque suma 15.',
-  'Los animales deben dormir todas las noches: «Dormir» repone 40 de descanso (hasta 90). Si no duermen, ese día no cuenta y al amanecer el descanso baja el doble.',
+  'Los animales duermen de noche: «Dormir» suma 40 a Descanso sin pasar de 100 y se usa una vez por noche.',
   'El día cuenta para crecer si al terminar todas las necesidades están entre 40 y 90; la falta y el exceso no suman.',
   'El último 30 % del día es de noche: las plantas no reciben luz y los animales solo duermen de noche.',
   'El ser vivo no muere: si una necesidad queda en 0 dos días seguidos, aparece «¡[Personaje] te necesita!» y se reintenta la etapa.',

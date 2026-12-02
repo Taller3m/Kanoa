@@ -17,8 +17,8 @@ interface St { cr: Cr; started: boolean; done: boolean; fast: boolean; son: bool
 
 /** Cuánto suma cada cuidado (dormir es una vez por noche y suma más). */
 const SUMA: Record<IndKey, number> = { agua: 15, luz: 15, comida: 15, carino: 15, descanso: 40 }
-/** Dormir repone el descanso hasta 90 como máximo: dormir bien nunca deja al animal «pasado» de descanso. */
-const TOPE_SUENO = 90
+/** Dormir suma 40 a Descanso sin pasar de 100 (HU-PW-192). */
+const TOPE_SUENO = 100
 const dormir = (x: number) => Math.max(x, Math.min(TOPE_SUENO, x + SUMA.descanso))
 /** Desde aquí (fracción del día) es de noche. */
 const NOCHE = 0.7
@@ -45,11 +45,9 @@ function tickCr(prev: Cr, ser: string, difName: string, dur: number, fast: boole
   if (duerme && antes < NOCHE && cr.t >= NOCHE && cr.t < 1 && !cr.slept) { cr.bubble = '¡Ya es de noche! Es hora de dormir.'; cr.bubbleLeft = 6 }
   if (cr.t >= 1) {
     const ks = Object.keys(cr.ind) as IndKey[]
-    // Los animales deben dormir todas las noches: si no durmió, el día no cuenta y el descanso baja el doble
-    const sinDormir = duerme && !cr.slept
-    const ok = !sinDormir && ks.every(k => cr.ind[k]! >= 40 && cr.ind[k]! <= 90)
-    ks.forEach(k => { cr.ind[k] = Math.max(0, Math.round(cr.ind[k]! - sv.cons[k]! * dif[1] * (k === 'descanso' && sinDormir ? 2 : 1))) })
-    if (sinDormir) { cr.bubble = 'No dormí anoche… estoy muy cansado.'; cr.bubbleLeft = 8 }
+    // Fin del día (HU-PW-191): primero se evalúa con los valores antes del consumo y luego se aplica el consumo
+    const ok = ks.every(k => cr.ind[k]! >= 40 && cr.ind[k]! <= 90)
+    ks.forEach(k => { cr.ind[k] = Math.max(0, Math.round(cr.ind[k]! - sv.cons[k]! * dif[1])) })
     let help = false
     ks.forEach(k => { cr.zero[k] = cr.ind[k] === 0 ? (cr.zero[k] || 0) + 1 : 0; if (cr.zero[k]! >= 2) help = true })
     cr.day += 1; cr.t = 0; cr.slept = false
@@ -237,11 +235,11 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
           </div>
         ) : (
           <>
-            <div className="ccp-sky" aria-hidden="true">{night ? '🌙' : '☀️'}</div>
             <div className={'ccp-being ccp-being--' + st + (bad ? ' ccp-being--bad' : '')} aria-hidden="true">{sv.g[st]}</div>
           </>
         )}
-        <span className="ccp-sr">{night ? 'Es de noche' : 'Es de día'}</span>
+        {/* Día o noche también en texto, no solo con el fondo (HU-PW-192, accesibilidad) */}
+        <div className={'ccp-momento' + (night ? ' ccp-momento--noche' : '')}><span aria-hidden="true">{night ? '🌙' : '☀️'}</span> {night ? 'Noche' : 'Día'}</div>
         <div className="ccp-bubble-slot" role="status">
           {bubble && !ov && <div className="ccp-bubble">{bubble}</div>}
         </div>
@@ -293,13 +291,13 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
               </div>
               <div className="ccp-bar__marcas" aria-hidden="true"><span style={{ left: '40%' }}>40</span><span style={{ left: '90%' }}>90</span></div>
               <div className="ccp-ind__s"><Icon name={e.icon} size={16} />{e.t}
-                <span className="ccp-ind__baja">{k === 'descanso' ? 'Baja ' + baja + ' por día (' + baja * 2 + ' sin dormir)' : 'Baja ' + baja + ' por día'}</span></div>
+                <span className="ccp-ind__baja">{'Baja ' + baja + ' por día'}</span></div>
               <Button variant={ahora ? 'fill' : 'outline'} size="small" className={'ccp-ind__btn' + (dis ? ' ccp-btn--dis' : '') + (ahora ? ' ccp-ind__btn--ahora' : '')} aria-disabled={dis || undefined}
-                title={k === 'descanso' ? 'Solo de noche, una vez por noche. Repone hasta 90.' : undefined}
+                title={k === 'descanso' ? 'Solo de noche, una vez por noche.' : undefined}
                 onMouseEnter={() => setPrevia(k)} onMouseLeave={() => setPrevia(p => (p === k ? null : p))}
                 onFocus={() => setPrevia(k)} onBlur={() => setPrevia(p => (p === k ? null : p))}
                 onClick={() => cuidar(k)}>
-                {INDICADORES[k][2] + ' +' + suma + (k === 'descanso' ? ' (máx. ' + TOPE_SUENO + ')' : '')}
+                {INDICADORES[k][2] + ' +' + suma}
               </Button>
             </div>
           )
