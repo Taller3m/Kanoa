@@ -19,7 +19,9 @@ export const MICROSITIOS: Micrositio[] = [
     { slug: 'conciencia-entorno-seguro', nombre: 'Conciencia y entorno seguro', desc: 'Herramientas para cuidar de ti y de quienes te rodean.', activa: true },
     { slug: 'habitos-saludables', nombre: 'Hábitos saludables', desc: DESC_BE, activa: false },
     { slug: 'pedir-ayuda', nombre: 'Pedir ayuda', desc: DESC_BE, activa: false },
-    opc(6), opc(7),
+    // Página de revisión con los 4 tipos de juego juntos (un solo link para el equipo y el cliente).
+    { slug: 'juega-aprende', nombre: 'Juega y aprende', desc: 'Los cuatro tipos de juego de KANOA LAB en una sola página.', activa: true },
+    opc(7),
   ] },
   { slug: 'ser-stem', nombre: 'Ser+STEM', desc: 'Ciencia, tecnología, ingeniería y matemáticas para aprender en familia.', activo: true, secciones: [
     { slug: 'ciencia-en-casa', nombre: 'Ciencia en casa', desc: 'Experimentos y retos de ciencia para hacer en familia.', activa: true },
@@ -91,6 +93,7 @@ const C = (id: number, sec: string, tipo: TipoContenido, titulo: string, estado:
  */
 export function seedContenidos(): Contenido[] {
   const N = 'bienestar-emocional/nombrar', S = 'bienestar-emocional/conocete', E = 'bienestar-emocional/gestiona-emociones', K = 'ser-stem/ciencia-en-casa'
+  const J = 'bienestar-emocional/juega-aprende'
   return [
     // Ejemplo del portal: https://kanoalab.com.co/kanoa/bienestar-emocional/nombrar con el crucigrama «Las emociones básicas».
     C(401, N, 'Solo texto', 'Lo que no se nombra se actúa', 'Publicado', { creado: '10 nov 2026', editada: '12 nov 2026', cuerpo: [
@@ -114,6 +117,13 @@ export function seedContenidos(): Contenido[] {
     // Crece conmigo en el portal (HU-PW-190 a 193): una planta con sonido de fondo y un animal.
     C(305, K, 'Juego', 'Cuida una planta', 'Publicado', { juego: { tipo: 'Crece conmigo', ids: [13] }, creado: '16 nov 2026', editada: '16 nov 2026' }),
     C(306, K, 'Juego', 'Cuida un animal', 'Publicado', { juego: { tipo: 'Crece conmigo', ids: [14] }, creado: '16 nov 2026', editada: '16 nov 2026' }),
+    // Juega y aprende: todos los juegos del portal en una sola página (HU-PW-186 a 196). Crece conmigo va con una planta
+    // y con un animal porque Dormir y la noche de los animales (HU-PW-192) solo se prueban con un animal.
+    C(501, J, 'Juego', 'Crucigrama', 'Publicado', { juego: { tipo: 'Crucigrama', ids: [8, 9, 10] }, creado: '17 nov 2026', editada: '17 nov 2026' }),
+    C(502, J, 'Juego', 'Cuenta cuentos', 'Publicado', { juego: { tipo: 'Cuenta cuentos', ids: [11] }, creado: '17 nov 2026', editada: '17 nov 2026' }),
+    C(503, J, 'Juego', 'Memoria', 'Publicado', { juego: { tipo: 'Memoria', ids: [12] }, creado: '17 nov 2026', editada: '17 nov 2026' }),
+    C(504, J, 'Juego', 'Crece conmigo: una planta', 'Publicado', { juego: { tipo: 'Crece conmigo', ids: [13] }, creado: '17 nov 2026', editada: '17 nov 2026' }),
+    C(505, J, 'Juego', 'Crece conmigo: un animal', 'Publicado', { juego: { tipo: 'Crece conmigo', ids: [14] }, creado: '17 nov 2026', editada: '17 nov 2026' }),
     C(303, K, 'Juego', 'Crucigrama de las plantas', 'Inactivo', { juego: { tipo: 'Crucigrama', ids: [6] }, creado: '6 nov 2026', editada: '6 nov 2026' }),
     C(304, K, 'Juego', 'Reto de memoria científica', 'Inactivo', { juego: { tipo: 'Memoria', ids: [] }, creado: '2 nov 2026', editada: '8 nov 2026' }),
   ]
