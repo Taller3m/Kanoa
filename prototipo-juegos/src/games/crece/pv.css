@@ -59,10 +59,15 @@
 .ccp-btn--dis { opacity: 0.6; border-style: dashed; }
 
 /* Escena ilustrada por capas (arte V2 de los seis seres vivos, ver arte.ts).
-   .ccp-mundo conserva la proporción 16:9 del fondo y lo cubre: si la escena es más alta (pantallas angostas), se recorta a los lados.
+   .ccp-mundo conserva la proporción 16:9 del fondo y lo cubre desde abajo: si la escena es más alta (pantallas angostas) se recorta a los lados; si es más ancha, arriba.
    Las capas usan las medidas de los montajes de diseño: el lienzo del ser vivo mide el 62 % del alto del fondo y su apoyo cae en el 93 %. */
-.ccp-scene--arte { aspect-ratio: 16 / 9; min-height: 320px; justify-content: flex-end; }
-.ccp-mundo { position: absolute; top: 0; bottom: 0; left: 50%; aspect-ratio: 16 / 9; transform: translateX(-50%); }
+.ccp { container-type: inline-size; }
+/* Alto según la ventana: el juego completo (barra, escena y necesidades) cabe en una laptop sin hacer scroll.
+   --ccp-h es el alto máximo; la escena llega a 16:9 si el ancho no alcanza y, si sobra ancho, se ensancha hasta 2.4:1
+   (recorta cielo arriba, nunca al personaje) y luego se centra. */
+.ccp-scene--arte { --ccp-h: max(300px, 100svh - 380px); container-type: size; align-self: center; justify-content: flex-end;
+  width: min(100%, var(--ccp-h) * 2.4); height: min(var(--ccp-h), 100cqi * 9 / 16); min-height: 320px; }
+.ccp-mundo { position: absolute; bottom: 0; left: 50%; width: max(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; transform: translateX(-50%); }
 .ccp-fondo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .ccp-fondo--noche { opacity: 0; transition: opacity 1.2s ease; }
 .ccp-scene--night .ccp-fondo--noche { opacity: 1; }
