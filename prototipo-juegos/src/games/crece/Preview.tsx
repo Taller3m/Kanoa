@@ -5,6 +5,7 @@ import { DIFICULTADES, DURACIONES, INDICADORES, SERES } from './catalogo'
 import type { IndKey } from './catalogo'
 import { animDe, arteDe, pose, SOL } from './arte'
 import { PlacaSer } from './PlacaSer'
+import { useSonidoFondo } from './sonido'
 import './pv.css'
 
 interface Cr {
@@ -112,6 +113,8 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
 
   const ov = s.cr.ov
   useEffect(() => { if (ov) ovBtn.current?.querySelector("button")?.focus() }, [ov])
+  // Sonido de fondo en bucle desde INICIAR hasta el final, salvo que el visitante lo silencie (HU-PW-190, escenario 7)
+  useSonidoFondo(!!c.sonido && s.started && !s.done && s.son)
 
   if (!sv) return <p className="pv-muted">Elige el ser vivo para ver la vista previa.</p>
 

@@ -111,6 +111,9 @@ export function seedContenidos(): Contenido[] {
     C(202, E, 'Juego', '', 'Publicado', { juego: { tipo: 'Memoria', ids: [12] }, creado: '6 nov 2026', editada: '6 nov 2026' }),
     C(301, K, 'Video', 'Experimento: el volcán de bicarbonato', 'Publicado', { detalle: 'Video', autor: 'Carlos Silva' }),
     C(302, K, 'Juego', 'Juega y aprende sobre el café', 'Publicado', { juego: { tipo: 'Crucigrama', ids: [1] }, creado: '4 nov 2026', editada: '4 nov 2026' }),
+    // Crece conmigo en el portal (HU-PW-190 a 193): una planta con sonido de fondo y un animal.
+    C(305, K, 'Juego', 'Cuida una planta', 'Publicado', { juego: { tipo: 'Crece conmigo', ids: [13] }, creado: '16 nov 2026', editada: '16 nov 2026' }),
+    C(306, K, 'Juego', 'Cuida un animal', 'Publicado', { juego: { tipo: 'Crece conmigo', ids: [14] }, creado: '16 nov 2026', editada: '16 nov 2026' }),
     C(303, K, 'Juego', 'Crucigrama de las plantas', 'Inactivo', { juego: { tipo: 'Crucigrama', ids: [6] }, creado: '6 nov 2026', editada: '6 nov 2026' }),
     C(304, K, 'Juego', 'Reto de memoria científica', 'Inactivo', { juego: { tipo: 'Memoria', ids: [] }, creado: '2 nov 2026', editada: '8 nov 2026' }),
   ]

@@ -46,7 +46,9 @@
 .ccp-bar__zona { position: absolute; top: 0; bottom: 0; left: 40%; width: 50%; background: color-mix(in srgb, var(--success) 18%, transparent);
   box-shadow: inset 2px 0 0 color-mix(in srgb, var(--success) 70%, transparent), inset -2px 0 0 color-mix(in srgb, var(--success) 70%, transparent); }
 .ccp-bar__fill { position: relative; height: 100%; background: var(--success); transition: width 0.4s; }
-.ccp-ind--hi .ccp-bar__fill, .ccp-ind--lo .ccp-bar__fill { background: var(--orange); }
+/* Zonas de la HU-PW-190: Alerta 0–19 roja · Atención 20–39 amarilla · Óptima 40–90 verde · Exceso 91–100 naranja */
+.ccp-ind--lo .ccp-bar__fill { background: var(--secondary-fixed-dim); }
+.ccp-ind--hi .ccp-bar__fill { background: var(--orange); }
 .ccp-ind--vlo .ccp-bar__fill { background: var(--error); }
 /* Vista previa del cuidado: lo que sumaría el botón, rayado (verde si queda en la zona sana, naranja si se pasa) */
 .ccp-bar__prev { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, var(--success) 0 4px, color-mix(in srgb, var(--success) 45%, transparent) 4px 8px); }
