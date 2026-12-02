@@ -17,8 +17,8 @@ interface St { cr: Cr; started: boolean; done: boolean; fast: boolean; son: bool
 
 /** Cuánto suma cada cuidado (dormir es una vez por noche y suma más). */
 const SUMA: Record<IndKey, number> = { agua: 15, luz: 15, comida: 15, carino: 15, descanso: 40 }
-/** Dormir suma 40 a Descanso sin pasar de 100 (HU-PW-192). */
-const TOPE_SUENO = 100
+/** Dormir suma 40 a Descanso sin pasar de 90: dormir nunca saca al animal de la zona sana (40–90). Ajuste acordado sobre la HU-PW-192, que decía 100. */
+const TOPE_SUENO = 90
 const dormir = (x: number) => Math.max(x, Math.min(TOPE_SUENO, x + SUMA.descanso))
 /** Desde aquí (fracción del día) es de noche. */
 const NOCHE = 0.7
@@ -293,7 +293,7 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
               <div className="ccp-ind__s"><Icon name={e.icon} size={16} />{e.t}
                 <span className="ccp-ind__baja">{'Baja ' + baja + ' por día'}</span></div>
               <Button variant={ahora ? 'fill' : 'outline'} size="small" className={'ccp-ind__btn' + (dis ? ' ccp-btn--dis' : '') + (ahora ? ' ccp-ind__btn--ahora' : '')} aria-disabled={dis || undefined}
-                title={k === 'descanso' ? 'Solo de noche, una vez por noche.' : undefined}
+                title={k === 'descanso' ? 'Solo de noche, una vez por noche. Llega hasta 90.' : undefined}
                 onMouseEnter={() => setPrevia(k)} onMouseLeave={() => setPrevia(p => (p === k ? null : p))}
                 onFocus={() => setPrevia(k)} onBlur={() => setPrevia(p => (p === k ? null : p))}
                 onClick={() => cuidar(k)}>
