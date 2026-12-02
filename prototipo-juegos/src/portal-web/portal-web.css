@@ -42,8 +42,8 @@ a.pw-nav__item:hover { background: var(--surface-tint-8-); }
 .pw-bloque__texto { margin: 0; color: var(--paragraph); font: 400 16px/24px var(--font-family); letter-spacing: .5px; max-width: 90ch; }
 
 /* Recuadro del juego: molde del bloque Tablero BI (radio 20, sin borde) con el MISMO fondo de la ventana de
-   vista previa (.ds-modal → --surface-container-low), para que el juego publicado se vea igual que en la administración. */
-.pw-juego { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-5); border-radius: var(--radius-md); background: var(--surface-container-low); }
+   vista previa (#D0EBF0, ver games/preview/preview.css), para que el juego publicado se vea igual que en la administración. */
+.pw-juego { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-5); border-radius: var(--radius-md); background: var(--surface-container-high); }
 .pw-otro { padding: var(--space-7) var(--space-5); border: 1px dashed var(--outline); border-radius: var(--radius-md); color: var(--paragraph); text-align: center; }
 
 /* Variante de error del bloque (2374:35005) */

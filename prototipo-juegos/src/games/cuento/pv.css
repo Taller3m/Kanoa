@@ -1,12 +1,12 @@
 .cup { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-5); align-items: stretch; }
-.cup-art { background: var(--primary-container); color: var(--on-primary-container); border-radius: var(--radius-md); min-height: 260px;
+.cup-art { background: var(--pv-claro, var(--primary-container)); color: var(--on-primary-container); border-radius: var(--radius-md); min-height: 260px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); text-align: center; padding: var(--space-4); }
 .cup-art__name { overflow-wrap: anywhere; }
 .cup-art-col { display: flex; flex-direction: column; gap: var(--space-3); align-items: flex-start; min-width: 0; }
 .cup-art-col > .cup-art { align-self: stretch; flex: 1; }
 /* Ilustración de la página: fondo 16:9 y personajes encima (en el producto es una sola imagen subida). */
 .cup-scene { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-md); overflow: hidden;
-  background: var(--primary-container) center / cover no-repeat; }
+  background: var(--pv-claro, var(--primary-container)) center / cover no-repeat; }
 .cup-scene__capa { position: absolute; height: auto; pointer-events: none; }
 .cup-page:focus { outline: none; }
 .cup-page:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

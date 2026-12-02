@@ -5,7 +5,7 @@
 .mep-timer { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-4); border-radius: var(--radius-full);
   background: var(--secondary-container); color: var(--on-secondary-container); font: 700 16px/24px var(--font-family); font-variant-numeric: tabular-nums; }
 .mep-timer--warn { background: var(--error-container); color: var(--on-error-container); }
-.mep-bar { height: 6px; border-radius: var(--radius-full); background: var(--surface-container-high); overflow: hidden; }
+.mep-bar { height: 6px; border-radius: var(--radius-full); background: var(--pv-claro, var(--surface-container-high)); overflow: hidden; }
 .mep-bar > div { height: 100%; background: var(--primary); transition: width 1s linear; }
 .mep-bar--warn > div { background: var(--error); }
 

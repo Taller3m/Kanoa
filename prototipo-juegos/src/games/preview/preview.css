@@ -8,6 +8,11 @@
 .pv-muted { margin: 0; color: var(--muted); }
 .pv-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; margin-top: var(--space-2); }
 .pv-stage { min-width: 0; }
+/* Contenedor del juego (ventana de vista previa y recuadro del Portal WEB): #D0EBF0 en tema claro.
+   --pv-claro es el tono claro que se usa ENCIMA de ese fondo (tablero, pistas de las barras) para que se distinga.
+   En oscuro no se define y cada regla cae a su tono de siempre.
+   --muted (#6F6F6F) da 4.03:1 sobre #D0EBF0: aquí se cambia por --on-surface-variant (4.75:1) para pasar AA. */
+.light .ds-modal--wide, .pw-juego { --pv-claro: var(--surface-container-low); --muted: var(--on-surface-variant); background: var(--surface-container-high); }
 
 /* Ilustración de la pantalla «¿Listo para jugar?»: misma placa redonda que el cierre (ver memo/pv.css .mep-lost__fig), en turquesa */
 .pv-fig { width: 160px; }

@@ -1,9 +1,9 @@
 .crp-play { display: grid; grid-template-columns: minmax(0, auto) minmax(220px, 1fr); gap: var(--space-5); align-items: start; }
 @media (max-width: 800px) { .crp-play { grid-template-columns: minmax(0, 1fr); } }
 .crp-left { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-/* Tablero con un tono claro de la paleta en ambos temas (en oscuro ya era #D0EBF0 vía inverse-surface) */
+/* Tablero: en claro, tono claro (#E8F5F8) sobre el contenedor #D0EBF0; en oscuro, #D0EBF0 vía inverse-surface */
 .crp-board {
-  --crp-board: var(--surface-container-high);
+  --crp-board: var(--pv-claro, var(--surface-container-high));
   --crp-cell: 36px;
   --crp-num: var(--on-surface-variant);
   display: grid; gap: 11px; padding: var(--space-3);
@@ -32,6 +32,9 @@
 }
 .crp-cell { position: relative; width: var(--crp-cell); height: var(--crp-cell); border-radius: var(--radius-sm); background: var(--surface-container-lowest); }
 .crp-cell--black { background: var(--crp-board); }
+/* En claro la casilla blanca sobre el tablero #E8F5F8 da 1.11:1; el borde --surface-tint (3.57:1 con el tablero,
+   3.98:1 con la casilla) cumple el 3:1 de componentes (WCAG 1.4.11). En oscuro la casilla ya contrasta con el tablero. */
+.light .crp-cell:not(.crp-cell--black):not(.crp-cell--wrong) { box-shadow: inset 0 0 0 1px var(--surface-tint); }
 .crp-cell--right { background: var(--success-surface); }
 .crp-cell--wrong { background: var(--error-container); }
 .crp-cell input {

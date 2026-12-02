@@ -3,7 +3,7 @@
 .ccp-top__t { font-size: 0.95rem; font-weight: 700; }
 .ccp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.ccp-day { height: 8px; border-radius: var(--radius-full); background: var(--surface-container-high); overflow: hidden; }
+.ccp-day { height: 8px; border-radius: var(--radius-full); background: var(--pv-claro, var(--surface-container-high)); overflow: hidden; }
 .ccp-day__fill { height: 100%; background: var(--secondary-container); transition: width 0.5s linear; }
 .ccp-day__fill--night { background: var(--on-indigo-soft); }
 
@@ -42,7 +42,7 @@
 .ccp-ind__s { display: flex; align-items: center; gap: var(--space-1); font-size: 0.75rem; color: var(--on-surface-variant); }
 .ccp-ind__baja { margin-left: auto; }
 .ccp-ind__btn { margin-top: var(--space-1); }
-.ccp-bar { position: relative; height: 12px; border-radius: var(--radius-full); background: var(--surface-container-high); overflow: hidden; }
+.ccp-bar { position: relative; height: 12px; border-radius: var(--radius-full); background: var(--pv-claro, var(--surface-container-high)); overflow: hidden; }
 /* Zona sana: franja verde clara con bordes en 40 y 90 */
 .ccp-bar__zona { position: absolute; top: 0; bottom: 0; left: 40%; width: 50%; background: color-mix(in srgb, var(--success) 18%, transparent);
   box-shadow: inset 2px 0 0 color-mix(in srgb, var(--success) 70%, transparent), inset -2px 0 0 color-mix(in srgb, var(--success) 70%, transparent); }
