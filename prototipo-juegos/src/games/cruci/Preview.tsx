@@ -25,6 +25,9 @@ export function CruciPreview({ game, onClose }: PreviewProps) {
   const map = cruciBuildMap(words)
   const nm = cruciNumerar(words)
   const instr = game.desc.trim() || INSTR_DEFECTO
+  /** Nombre accesible de la casilla con el número y la dirección de sus palabras: «1 horizontal y 3 vertical» (HU-PW-186). */
+  const nombreCasilla = (ws: typeof words) =>
+    ws.map((w) => `${nm.byId[w.id]} ${w.dir === 'H' ? 'horizontal' : 'vertical'}`).join(' y ')
 
   const reset = () => { setDone(false); setLetters({}); setChecked(false); setFallos(null) }
 
@@ -67,7 +70,7 @@ export function CruciPreview({ game, onClose }: PreviewProps) {
           {num && startH && <span className="crp-cell__num crp-cell__num--h" aria-hidden="true">{num}</span>}
           {num && startV && <span className="crp-cell__num crp-cell__num--v" aria-hidden="true">{num}</span>}
           <input data-k={k} value={val} maxLength={2} autoComplete="off" spellCheck={false} aria-invalid={wrong}
-            aria-label={`${num ? `${num}, ` : ''}fila ${r + 1}, columna ${c + 1}${right ? ', correcta' : wrong ? ', incorrecta' : ''}`}
+            aria-label={`${nombreCasilla(m.ws)}, fila ${r + 1}, columna ${c + 1}${right ? ', correcta' : wrong ? ', incorrecta' : ''}`}
             onKeyDown={(e) => move(e, r, c)}
             onChange={(e) => {
               const x = cruciNorm(e.target.value).slice(-1)
@@ -122,7 +125,8 @@ export function CruciPreview({ game, onClose }: PreviewProps) {
   )
 }
 
-const tituloFallos = (n: number) => (n === 1 ? 'Hay 1 casilla por corregir' : `Hay ${n} casillas por corregir`)
+/** Mensaje de la HU-PW-186: «X casillas por corregir.». */
+const tituloFallos = (n: number) => (n === 1 ? '1 casilla por corregir.' : `${n} casillas por corregir.`)
 
 /** Explica qué está mal y cómo se ve en el tablero (letras incorrectas y casillas vacías). */
 function detalleFallos({ malas, vacias }: { malas: number; vacias: number }) {

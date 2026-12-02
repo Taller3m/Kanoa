@@ -43,4 +43,28 @@ export const cruciSeed: Game[] = [
       W(85, 2, 8, 'V', 'ALEGRIA', 'Emoción que sentimos cuando algo bueno nos pasa.'),
     ] },
   }),
+  // Otros dos crucigramas del mismo contenido de Nombrar: con 3 juegos el portal muestra uno al azar en cada visita (HU-PW-186, escenario 1).
+  baseGame({
+    id: 9, tipo: 'Crucigrama', nombre: 'Emociones del día a día',
+    cierre: '¡Lo lograste! Reconocer estas emociones te ayuda a entender lo que vives cada día.',
+    fecha: '13 nov 2026', editada: '13 nov 2026',
+    cruci: { size: 10, words: [
+      W(91, 1, 1, 'H', 'SORPRESA', 'Emoción breve que sentimos ante algo inesperado.'),
+      W(92, 1, 2, 'V', 'ORGULLO', 'Emoción que sentimos al lograr algo que nos costó esfuerzo.'),
+      W(93, 0, 8, 'V', 'CALMA', 'Estado de tranquilidad que nos ayuda a pensar antes de actuar.'),
+      W(94, 4, 1, 'H', 'CULPA', 'Emoción que aparece cuando creemos que le hicimos daño a alguien.'),
+      W(95, 6, 0, 'H', 'SOLEDAD', 'Sensación de no sentirnos acompañados, aunque haya gente cerca.'),
+    ] },
+  }),
+  baseGame({
+    id: 10, tipo: 'Crucigrama', nombre: 'Emociones que nos hacen bien',
+    fecha: '13 nov 2026', editada: '13 nov 2026',
+    cruci: { size: 10, words: [
+      W(101, 2, 0, 'H', 'ESPERANZA', 'Confianza en que algo bueno puede pasar.'),
+      W(102, 0, 4, 'V', 'TERNURA', 'Cariño suave que sentimos por alguien que queremos cuidar.'),
+      W(103, 6, 2, 'H', 'GRATITUD', 'Emoción que sentimos al reconocer lo que otros hicieron por nosotros.'),
+      W(104, 4, 6, 'V', 'ALIVIO', 'Lo que sentimos cuando desaparece una preocupación.'),
+      W(105, 9, 4, 'H', 'AMOR', 'Afecto profundo por las personas que queremos.'),
+    ] },
+  }),
 ]

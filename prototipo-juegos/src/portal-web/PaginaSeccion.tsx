@@ -54,7 +54,9 @@ export function PaginaSeccion({ pagina, onAdmin, onRegresarMicrositio }: {
   return (
     <div className="pw light">
       <div className="pw-proto" role="note">
-        <span><Icon name="science" size={18} /> Simulación del Portal WEB en el prototipo · {pagina.micrositio.nombre} › {pagina.seccion.nombre}</span>
+        <span><Icon name="science" size={18} /> Simulación del Portal WEB en el prototipo · {pagina.micrositio.nombre} › {pagina.seccion.nombre}
+          {/* Ayuda para revisar la HU-PW-186 (juego al azar); no se replica en el portal real. */}
+          {pagina.bloques.some((b) => b.tipo === 'juego' && b.juegos.length > 1) && ' · Un bloque tiene varios juegos: recarga la página para ver otro al azar.'}</span>
         <button type="button" className="pw-proto__btn" onClick={onAdmin}><Icon name="arrow_back" size={18} />Volver a la administración</button>
       </div>
       <a className="pw-skip" href="#pw-main" onClick={(e) => { e.preventDefault(); document.getElementById('pw-main')?.focus() }}>Saltar al contenido principal</a>

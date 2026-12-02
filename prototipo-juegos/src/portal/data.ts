@@ -97,7 +97,8 @@ export function seedContenidos(): Contenido[] {
       'Cuando no sabemos qué sentimos, la emoción decide por nosotros. Ponerle nombre es el primer paso para entenderla y elegir qué hacer con ella.',
       'La rueda de Plutchik propone ocho emociones básicas que se combinan y cambian de intensidad. Reconocerlas nos da un vocabulario común para hablar de lo que nos pasa.',
     ] }),
-    C(402, N, 'Juego', 'Pon nombre a lo que sientes', 'Publicado', { juego: { tipo: 'Crucigrama', ids: [8] }, creado: '12 nov 2026', editada: '12 nov 2026' }),
+    // Tres crucigramas: el portal muestra uno al azar en cada visita (HU-PW-186, escenario 1).
+    C(402, N, 'Juego', 'Pon nombre a lo que sientes', 'Publicado', { juego: { tipo: 'Crucigrama', ids: [8, 9, 10] }, creado: '12 nov 2026', editada: '13 nov 2026' }),
     C(101, S, 'Solo texto', '¿Quién soy cuando nadie me mira?', 'Publicado'),
     C(102, S, 'Imágenes', 'Mapa de fortalezas personales', 'Publicado', { detalle: 'Imágenes · 4 · plantilla Izquierda', editada: '9 sep 2026' }),
     C(103, S, 'Juego', 'Juega con tus emociones', 'Publicado', { juego: { tipo: 'Memoria', ids: [3] }, creado: '5 nov 2026', editada: '5 nov 2026' }),
