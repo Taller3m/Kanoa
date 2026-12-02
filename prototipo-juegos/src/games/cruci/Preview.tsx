@@ -105,7 +105,7 @@ export function CruciPreview({ game, onClose }: PreviewProps) {
         <div className="crp-play">
           <div className="crp-left">
             <div ref={boardRef} className="crp-board" role="group" aria-label={`Crucigrama de ${N} por ${N}`} data-n={N}
-              style={{ gridTemplateColumns: `repeat(${N}, var(--crp-cell))` }}>
+              style={{ gridTemplateColumns: `repeat(${N}, var(--crp-cell))`, ['--crp-n' as string]: N }}>
               {cells}
             </div>
           </div>

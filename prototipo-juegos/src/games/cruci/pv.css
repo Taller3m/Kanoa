@@ -13,6 +13,23 @@
 .dark .crp-board { --crp-board: var(--inverse-surface); --crp-num: var(--inverse-primary); } /* número sobre el tablero claro: ≥ 4.5:1 */
 .crp-board[data-n="12"] { --crp-cell: 31px; }
 .crp-board[data-n="15"] { --crp-cell: 26px; }
+/* Celular y ventanas angostas: el tablero completo cabe en el ancho disponible. Las casillas se achican
+   (máximo su tamaño de escritorio) y el espacio entre ellas baja a 4px. Solo aquí .crp-left es contenedor,
+   porque en escritorio su columna se ajusta al tablero y no puede medirse a sí misma. */
+@media (max-width: 800px) {
+  .crp-left { container-type: inline-size; }
+  .crp-board, .crp-board[data-n] {
+    --crp-gap: 4px; --crp-max: 36px;
+    gap: var(--crp-gap); width: auto; overflow: visible;
+    --crp-cell: min(var(--crp-max), (100cqi - 2 * var(--space-3) - (var(--crp-n) - 1) * var(--crp-gap)) / var(--crp-n));
+    justify-content: center;
+  }
+  .crp-board[data-n="12"] { --crp-max: 31px; }
+  .crp-board[data-n="15"] { --crp-max: 26px; }
+  /* 16px evita que iOS haga zoom al escribir; en tableros grandes se reduce con la casilla. */
+  .crp-board[data-n] .crp-cell input { font-size: clamp(12px, calc(var(--crp-cell) * .6), 16px); }
+  .crp-cell__num { font-size: 9px; line-height: 10px; }
+}
 .crp-cell { position: relative; width: var(--crp-cell); height: var(--crp-cell); border-radius: var(--radius-sm); background: var(--surface-container-lowest); }
 .crp-cell--black { background: var(--crp-board); }
 .crp-cell--right { background: var(--success-surface); }
