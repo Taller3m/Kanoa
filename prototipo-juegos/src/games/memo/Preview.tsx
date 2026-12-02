@@ -231,7 +231,7 @@ export function MemoPreview({ game, onClose }: PreviewProps) {
             <div className="mep-medalbox">
               <div className={cx('mep-medal', MEDAL[medalName])}>
                 <div className="mep-medal__fig" role="img"
-                  aria-label={`Personaje celebrando con ${medalName === 'Oro' ? 'la copa y ' : ''}la medalla de ${medalName.toLowerCase()}${lvN > 1 ? `, nivel ${lvAt + 1}` : ''}`}
+                  aria-label={`Medalla de ${medalName.toLowerCase()}${lvN > 1 ? `, nivel ${lvAt + 1}` : ''}: personaje de KANOA LAB celebrando${medalName === 'Oro' ? ' con la copa' : ''}`}
                   dangerouslySetInnerHTML={{ __html: figura }} />
               </div>
             </div>
