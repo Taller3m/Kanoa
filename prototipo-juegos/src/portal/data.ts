@@ -105,6 +105,8 @@ export function seedContenidos(): Contenido[] {
     C(104, S, 'Video', 'Video: reconocer lo que siento', 'Borrador', { detalle: 'Video · plantilla Superior', autor: 'Julián Ospina', editada: '5 sep 2026' }),
     C(105, S, 'Documentos descargables', 'Diario emocional para imprimir', 'Inactivo', { detalle: 'Documentos · 1', editada: '24 ago 2026' }),
     C(201, E, 'Solo texto', 'Hablar de lo que siento', 'Publicado', { autor: 'Laura Pineda' }),
+    // Ejemplo del cuenta cuentos en el portal (HU-PW-187).
+    C(203, E, 'Juego', 'Una historia para reconocer emociones', 'Publicado', { juego: { tipo: 'Cuenta cuentos', ids: [11] }, creado: '14 nov 2026', editada: '14 nov 2026' }),
     C(202, E, 'Juego', '', 'Publicado', { juego: { tipo: 'Memoria', ids: [3] }, creado: '6 nov 2026', editada: '6 nov 2026' }),
     C(301, K, 'Video', 'Experimento: el volcán de bicarbonato', 'Publicado', { detalle: 'Video', autor: 'Carlos Silva' }),
     C(302, K, 'Juego', 'Juega y aprende sobre el café', 'Publicado', { juego: { tipo: 'Crucigrama', ids: [1] }, creado: '4 nov 2026', editada: '4 nov 2026' }),
