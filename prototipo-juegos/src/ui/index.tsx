@@ -153,7 +153,7 @@ export function TextArea({ label, help, error, counter, required, disabled, id, 
   return (
     <FieldShell {...{ label, help, error, counter, required, disabled }} id={fid} className={className}>
       <div className="ds-control ds-control--textarea">
-        <textarea id={fid} required={required} disabled={disabled} aria-invalid={!!error} {...rest} />
+        <textarea id={fid} required={required} disabled={disabled} aria-invalid={!!error} aria-describedby={error || help ? `${fid}-help` : undefined} {...rest} />
       </div>
     </FieldShell>
   )

@@ -182,12 +182,10 @@ export function CruciEditor({ game, update, toast }: EditorProps) {
                 onChange={(e) => patch({ ans: cruciNorm(e.target.value) })}
                 help={`Solo letras, sin tildes ni espacios. Máximo ${val.maxLen} ${val.maxLen === 1 ? 'letra' : 'letras'} desde esta casilla.`} />
 
-              <div>
-                <TextArea label="Pista o pregunta" required value={cx.clue} maxLength={150} rows={2}
-                  placeholder="Ej. Estrella que ilumina la Tierra durante el día."
-                  onChange={(e) => patch({ clue: e.target.value })} />
-                <div className="t-body-sm cr-muted cr-count">{cx.clue.length}/150</div>
-              </div>
+              <TextArea label="Pista o pregunta" required value={cx.clue} maxLength={150} rows={2}
+                placeholder="Ej. Estrella que ilumina la Tierra durante el día."
+                onChange={(e) => patch({ clue: e.target.value })}
+                help="Escribe mínimo 3 caracteres." counter={`${cx.clue.length}/150`} />
 
               <section aria-labelledby="cr-val-l">
                 <div id="cr-val-l" className="cr-label t-label-md">VALIDACIONES</div>
