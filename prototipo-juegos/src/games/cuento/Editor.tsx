@@ -2,6 +2,8 @@ import { useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react
 import { Button, ConfirmDialog, Icon, IconButton, TextArea, TextField } from '../../ui'
 import type { EditorProps } from '../types'
 import { blankPage } from './defaults'
+import { Encuadre } from './Encuadre'
+import { leerImagen } from './Ilustracion'
 import { paginaCompleta } from './rules'
 import type { CuentoPagina } from './types'
 import './cuento.css'
@@ -46,12 +48,19 @@ export function CuentoEditor({ game, update, toast }: EditorProps) {
     setConfirmDel(false)
   }
 
-  const takeImage = (f: File | undefined) => {
+  const takeImage = async (f: File | undefined) => {
     if (!f) return
     if (!['jpg', 'jpeg', 'png'].includes(extOf(f.name))) { toast('Formato no admitido. Usa .jpg, .jpeg o .png.', 'err'); return }
     if (f.size > MAX_IMG) { toast('La imagen supera los 10 MB.', 'err'); return }
-    edit((pg) => { pg.img = f.name })
+    try {
+      const { src, w, h } = await leerImagen(f)
+      // Imagen nueva: llena el marco y arranca centrada.
+      edit((pg) => { pg.img = f.name; pg.imgSrc = src; pg.imgW = w; pg.imgH = h; pg.imgAjuste = 'llenar'; pg.imgX = 50; pg.imgY = 50 })
+    } catch { toast('No se pudo leer la imagen. Prueba con otro archivo.', 'err') }
   }
+  const quitarImagen = () => edit((pg) => {
+    pg.img = ''; delete pg.imgSrc; delete pg.imgW; delete pg.imgH; delete pg.imgAjuste; delete pg.imgX; delete pg.imgY
+  })
   const takeAudio = (f: File | undefined) => {
     if (!f) return
     if (extOf(f.name) !== 'mp3') { toast('Formato no admitido. Usa un archivo .mp3.', 'err'); return }
@@ -108,22 +117,17 @@ export function CuentoEditor({ game, update, toast }: EditorProps) {
             <div className="cu__block">
               <div className="t-label-lg" id={`${uid}-img`}>Ilustración <span className="cu__req" aria-hidden="true">*</span></div>
               {!p.img ? (
-                <>
-                  <button type="button" className={`cu-drop${drag ? ' is-over' : ''}`} aria-labelledby={`${uid}-imgm ${uid}-imgh`} aria-describedby={`${uid}-img`}
-                    onClick={() => imgRef.current?.click()}
-                    onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)} onDrop={onDrop}>
-                    <span className="cu-drop__main t-label-lg" id={`${uid}-imgm`}><Icon name="add_photo_alternate" size={20} />Añadir imagen</span>
-                    <span className="t-body-sm cu__muted" id={`${uid}-imgh`}>.jpg, .jpeg o .png · hasta 10 MB · también puedes arrastrarla aquí</span>
-                  </button>
-                  <input ref={imgRef} type="file" className="cu__hidden" tabIndex={-1} aria-hidden="true" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onChange={onImgChange} />
-                </>
+                <button type="button" className={`cu-drop${drag ? ' is-over' : ''}`} aria-labelledby={`${uid}-imgm ${uid}-imgh`} aria-describedby={`${uid}-img`}
+                  onClick={() => imgRef.current?.click()}
+                  onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)} onDrop={onDrop}>
+                  <span className="cu-drop__main t-label-lg" id={`${uid}-imgm`}><Icon name="add_photo_alternate" size={20} />Añadir imagen</span>
+                  <span className="t-body-sm cu__muted" id={`${uid}-imgh`}>.jpg, .jpeg o .png · hasta 10 MB · también puedes arrastrarla aquí</span>
+                  <span className="t-body-sm cu__muted">Recomendado: horizontal, 1600 × 900 px. Si tiene otras medidas, la ajustas en el marco.</span>
+                </button>
               ) : (
-                <div className="cu-file">
-                  <span className="cu-file__thumb"><Icon name="image" size={24} /></span>
-                  <span className="cu-file__name t-body-md">{p.img}</span>
-                  <IconButton icon="close" label="Quitar imagen" className="cu__danger" onClick={() => edit((pg) => { pg.img = '' })} />
-                </div>
+                <Encuadre p={p} edit={edit} onCambiar={() => imgRef.current?.click()} onQuitar={quitarImagen} />
               )}
+              <input ref={imgRef} type="file" className="cu__hidden" tabIndex={-1} aria-hidden="true" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onChange={onImgChange} />
             </div>
 
             <div className="cu__block">

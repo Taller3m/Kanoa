@@ -4,9 +4,12 @@
 .cup-art__name { overflow-wrap: anywhere; }
 .cup-art-col { display: flex; flex-direction: column; gap: var(--space-3); align-items: flex-start; min-width: 0; }
 .cup-art-col > .cup-art { align-self: stretch; flex: 1; }
-/* Ilustración de la página: fondo 16:9 y personajes encima (en el producto es una sola imagen subida). */
+/* Marco 16:9 de la ilustración (el mismo del editor). La imagen subida llena el marco con el encuadre elegido, o se
+   muestra completa sobre el fondo del marco; la ilustración de ejemplo del prototipo es un fondo con personajes encima. */
 .cup-scene { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-md); overflow: hidden;
-  background: var(--pv-claro, var(--primary-container)) center / cover no-repeat; }
+  background: var(--pv-claro, var(--primary-container)); }
+.cup-scene__img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
+.cup-scene__ejemplo { position: absolute; inset: 0; background: center / cover no-repeat; }
 .cup-scene__capa { position: absolute; height: auto; pointer-events: none; }
 .cup-page:focus { outline: none; }
 .cup-page:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

@@ -65,3 +65,24 @@
   .cu__list > li { flex: 1 1 140px; }
   .cu__form { padding: var(--space-4); }
 }
+
+/* Ilustración cargada: marco 16:9 igual al del juego, con el encuadre editable (Encuadre.tsx). */
+.cu-enc { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.cu-enc__marco { max-width: 560px; background: var(--surface-container-high); touch-action: none; }
+.cu-enc__marco.is-movible { cursor: grab; }
+.cu-enc__marco.is-movible:active { cursor: grabbing; }
+.cu-enc__marco:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.cu-enc__vacio { position: absolute; inset: 0; display: grid; place-items: center; color: var(--on-surface-variant); }
+.cu-enc__pista { position: absolute; left: var(--space-2); bottom: var(--space-2); display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-1) var(--space-2); border-radius: var(--radius-full); background: rgb(0 0 0 / .6); color: #fff; pointer-events: none; }
+.cu-enc__info { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.cu-enc__px { flex-shrink: 0; }
+.cu-enc__seg { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.cu-enc__opt { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 40px; cursor: pointer;
+  padding: var(--space-2) var(--space-4); border: 1.5px solid var(--primary); border-radius: var(--radius-full);
+  background: var(--surface-container-lowest); color: var(--primary); font: 500 14px/20px var(--font-family); }
+.cu-enc__opt[aria-pressed='true'] { background: var(--primary); color: var(--on-primary); }
+.cu-enc__opt:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.cu-enc__aviso { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md); background: var(--prevent-container); color: var(--on-prevent-container); }
+.cu-enc__acciones { display: flex; flex-wrap: wrap; gap: var(--space-2); }

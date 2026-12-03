@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button, Icon } from '../../ui'
 import { CIERRE_DEFECTO, PvDone, PvHeader, PvHelp, useHelp, type PreviewProps } from '../preview/Shell'
-import { ilustracionDe } from './ilustraciones'
+import { IlustracionPagina, tieneIlustracion } from './Ilustracion'
 import './pv.css'
 
 const INSTR_DEFECTO = 'Lee cada página y responde la pregunta para avanzar en la historia.'
@@ -72,7 +72,6 @@ export function CuentoPreview({ game, onClose }: PreviewProps) {
   const last = i >= ps.length - 1
   const ops = p.opciones.filter((o) => o.t.trim())
   const picked = pick != null ? ops[pick] : null
-  const ilus = ilustracionDe(p.img)
 
   const next = () => {
     narracion.detener()
@@ -87,12 +86,9 @@ export function CuentoPreview({ game, onClose }: PreviewProps) {
       {header}
       <div className="cup">
         <div className="cup-art-col">
-          {ilus ? (
-            <div className="cup-scene" role="img" aria-label={ilus.alt} style={{ backgroundImage: `url(${ilus.fondo})` }}>
-              {ilus.capas.map((c, k) => (
-                <img key={k} src={c.src} alt="" className="cup-scene__capa"
-                  style={{ left: `${c.x}%`, width: `${c.w}%`, bottom: `${c.y ?? 0}%`, transform: c.espejo ? 'scaleX(-1)' : undefined }} />
-              ))}
+          {tieneIlustracion(p) ? (
+            <div className="cup-scene">
+              <IlustracionPagina p={p} alt={`Ilustración de la página ${i + 1}`} />
             </div>
           ) : (
             <div className="cup-art">
