@@ -8,6 +8,15 @@
         "value": "roboto",
         "createdAt": "2026-11-13T21:22:50.927Z",
         "reason": "Roboto is the specified brand typeface in the StudIA 2.0 Figma tokens (every text style in the portal web file); not a design choice made in this session"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "prototipo-juegos/src/ui/ui.css"
+        ],
+        "createdAt": "2026-12-03T19:50:29.335Z",
+        "reason": "Claude: L296 is the navbar panel's border-right divider against the content area, copied from the Figma navbar (node 2142:13641, commit e151fb4), not an accent tab"
       }
     ]
   }
