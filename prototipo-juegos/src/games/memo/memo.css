@@ -30,16 +30,16 @@
   border: 1px solid var(--outline-variant); background: var(--surface-container-lowest); color: var(--on-surface);
   transition: background var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease); }
 .me-opt:hover { background: var(--surface-tint-8-); }
-.me-opt:has(input:checked) { background: var(--secondary-container); color: var(--on-secondary-container); border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.me-opt:has(input:checked) { background: var(--surface-variant); color: var(--on-surface); border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
 .me-opt:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
 .me-opt:has(input:checked) .me-muted { color: inherit; }
 .me-opt--card { flex-direction: column; align-items: flex-start; gap: var(--space-1); padding: var(--space-4); border-radius: var(--radius-md); }
 .me-opt--pill { min-height: var(--size-button-medium); padding: 0 var(--space-5); border-radius: var(--radius-full); font: 500 14px/20px var(--font-family); color: var(--primary); }
-.me-opt--pill:has(input:checked) { color: var(--on-secondary-container); }
+.me-opt--pill:has(input:checked) { color: var(--on-surface); }
 .me-seg { display: inline-flex; gap: var(--space-1); padding: var(--space-1); border: 1px solid var(--outline-variant); border-radius: var(--radius-full); }
 .me-seg .me-opt--pill { border-color: transparent; background: transparent; min-height: 32px; padding: 0 var(--space-4); }
 .me-seg .me-opt--pill:hover { background: var(--surface-tint-8-); }
-.me-seg .me-opt--pill:has(input:checked) { background: var(--secondary-container); border-color: transparent; box-shadow: none; }
+.me-seg .me-opt--pill:has(input:checked) { background: var(--surface-variant); border-color: transparent; box-shadow: none; }
 
 /* Tabla de parejas */
 .me-table { border: 1px solid var(--outline-variant); border-radius: var(--radius-md); overflow: hidden; background: var(--surface-container-lowest); }

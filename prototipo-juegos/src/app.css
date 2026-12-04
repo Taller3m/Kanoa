@@ -251,7 +251,7 @@
 .cpick__opt { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--outline-variant); border-radius: var(--radius-md);
   background: var(--surface-container-lowest); cursor: pointer; transition: background var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease); }
 .cpick__opt:hover { background: var(--surface-tint-8-); }
-.cpick__opt:has(input:checked) { border: 2px solid var(--primary); padding: calc(var(--space-3) - 1px); background: var(--secondary-container); }
+.cpick__opt:has(input:checked) { border: 2px solid var(--primary); padding: calc(var(--space-3) - 1px); background: var(--surface-variant); }
 .cpick__opt:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
 .cpick__opt--blue .tile { background: var(--blue-soft); color: var(--on-blue-soft); }
 .cpick__opt--orange .tile { background: var(--orange-soft); color: var(--on-orange-soft); }
@@ -260,6 +260,8 @@
 .cpick__txt { display: flex; flex-direction: column; min-width: 0; }
 .cpick__txt strong { color: var(--title); font-weight: 500; }
 .cpick__txt small { color: var(--muted); font-size: 12px; line-height: 16px; }
+/* Sobre el azul de selección (#D0EBF0) --muted da 4.03:1: se usa --on-surface-variant para pasar AA */
+.cpick__opt:has(input:checked) .cpick__txt small { color: var(--on-surface-variant); }
 
 /* Tabla de juegos seleccionables (usa .ds-table, igual que el listado de Juegos) */
 .jsel .ds-table { border-spacing: 0 var(--space-1); margin-block: calc(-1 * var(--space-1)); }
