@@ -112,7 +112,7 @@
   --logo-secondary: #043F4F;
   --logo-container: #043F4F;
   --logo-on-container: #FFFFFF;
-  --logo-tile: #E8F5F8;           /* cuadro claro del logo en el navbar, también en tema oscuro */
+  --logo-tile: #E8F5F8;           /* cuadro claro del logo (navbar en claro; dorso del memo en ambos temas) */
   --logo-tile-primary: #117D89;
   --logo-tile-secondary: #043F4F;
 }

@@ -300,6 +300,8 @@ html:has(dialog.ds-modal[open]) { overflow: hidden; }
 .ds-navbar__head { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-4); border-bottom: 1px solid var(--divider); }
 .ds-navbar__logo { flex: none; width: 72px; height: 72px; box-sizing: border-box; display: grid; place-items: center; border-radius: var(--radius-sm);
   background: var(--logo-tile); --logo-primary: var(--logo-tile-primary); --logo-secondary: var(--logo-tile-secondary); border-bottom: 1px solid var(--outline-variant); }
+/* En oscuro el cuadro es oscuro y la K toma los colores del logo del tema (blanca con el punto turquesa) */
+.dark .ds-navbar__logo { background: var(--surface-container-low); --logo-primary: inherit; --logo-secondary: inherit; }
 .ds-navbar__name { flex: 1; min-width: 0; padding-top: var(--space-1); color: var(--title); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ds-navbar__toggle { flex: none; display: grid; place-items: center; padding: var(--space-1); border: 0; border-radius: var(--radius-sm); cursor: pointer;
   background: var(--surface-container-lowest); color: var(--on-surface-variant); transition: background var(--motion-fast) var(--ease); }
