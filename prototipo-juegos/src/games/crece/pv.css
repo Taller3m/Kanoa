@@ -93,6 +93,8 @@
 .ccp-anim--salto > img { animation: ccp-salto 0.85s cubic-bezier(0.3, 0.7, 0.4, 1); }
 .ccp-anim--nam > img { animation: ccp-salto 0.7s cubic-bezier(0.3, 0.7, 0.4, 1), ccp-nam 0.36s ease-in-out 0.7s 3; }
 .ccp-anim--timido > img { animation: ccp-timido 1.8s ease-in-out; }
+/* Rechazo: se echa hacia atrás y niega con el cuerpo (cariño de más) */
+.ccp-anim--rechazo > img { animation: ccp-rechazo 1.2s ease-in-out; }
 
 @keyframes ccp-respira { 50% { transform: scale(1.012, 1.02); } }
 /* En equilibrio: respira y, de vez en cuando, mira a un lado y da un saltito */
@@ -140,6 +142,13 @@
   50% { transform: rotate(3deg) scale(0.99, 1.01); }
   70% { transform: rotate(-2deg); }
   85% { transform: rotate(1deg); }
+}
+@keyframes ccp-rechazo {
+  0%, 100% { transform: none; }
+  15% { transform: translateX(3%) rotate(4deg); }
+  35% { transform: translateX(1%) rotate(-5deg); }
+  55% { transform: translateX(3%) rotate(5deg); }
+  75% { transform: translateX(1%) rotate(-3deg); }
 }
 @keyframes ccp-salto {
   0%, 100% { transform: translateY(0) scale(1); }

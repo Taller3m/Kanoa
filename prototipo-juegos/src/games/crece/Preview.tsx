@@ -25,6 +25,10 @@ const NOCHE = 0.7
 const LOWM: Record<IndKey, string> = { agua: 'Tengo sed', luz: 'Necesito luz', comida: 'Tengo hambre', carino: 'Quiero cariño', descanso: 'Tengo sueño' }
 const HIM: Record<IndKey, string> = { agua: '¡Demasiada agua!', luz: '¡Demasiada luz!', comida: '¡Estoy lleno!', carino: '¡Ya fue mucho cariño!', descanso: '¡Ya descansé!' }
 
+/** Pasado de cariño (más de 90) ya no quiere más: lo rechaza y la necesidad no sube. */
+const harto = (cr: Cr) => (cr.ind.carino ?? 0) > 90
+const RECHAZO = '¡Ya no quiero más cariño!'
+
 function initCr(ser: string): Cr {
   const ind: Cr['ind'] = {}
   ;(Object.keys(SERES[ser].cons) as IndKey[]).forEach(k => { ind[k] = 60 })
@@ -66,7 +70,8 @@ function careCr(prev: Cr, k: IndKey): Cr {
     if (!night) bubble = 'Solo puedo dormir de noche.'
     else if (cr.slept) bubble = 'Ya dormí esta noche.'
     else { cr.ind.descanso = dormir(cr.ind.descanso ?? 0); cr.slept = true }
-  } else cr.ind[k] = Math.min(100, (cr.ind[k] ?? 0) + SUMA[k])
+  } else if (k === 'carino' && harto(cr)) bubble = RECHAZO
+  else cr.ind[k] = Math.min(100, (cr.ind[k] ?? 0) + SUMA[k])
   cr.bubble = bubble; cr.bubbleLeft = bubble ? 5 : 0
   return cr
 }
@@ -89,7 +94,9 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
   /* Reacción del personaje ilustrado al cuidarlo: su dibujo de reacción (comer, cariño) o un salto, y el efecto del cuidado
      (corazones, gotas, brillo del sol o el icono). `feliz` guarda qué cuidado recibió mientras dura la reacción. */
   const [fx, setFx] = useState<{ k: IndKey; id: number } | null>(null)
-  const [feliz, setFeliz] = useState<IndKey | null>(null)
+  const [feliz, setFeliz] = useState<IndKey | 'rechazo' | null>(null)
+  /** Cuenta cada cuidado para reiniciar la animación aunque se repita el mismo. */
+  const [toque, setToque] = useState(0)
   /** Necesidad cuyo botón está señalado: su barra muestra dónde quedaría. */
   const [previa, setPrevia] = useState<IndKey | null>(null)
   const felizT = useRef<number | undefined>(undefined)
@@ -135,8 +142,17 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
   const duerme = night && cr.slept
   const cuidar = (k: IndKey) => {
     const sirvio = !cr.ov && !careCr(cr, k).bubble
+    const rechaza = !cr.ov && k === 'carino' && harto(cr)
     setS(p => ({ ...p, cr: careCr(p.cr, k) }))
+    if (rechaza && arte) {
+      setToque(n => n + 1)
+      setFeliz('rechazo')
+      window.clearTimeout(felizT.current)
+      felizT.current = window.setTimeout(() => setFeliz(null), 1800)
+      return
+    }
     if (!sirvio || !arte) return
+    setToque(n => n + 1)
     setFx(f => ({ k, id: (f?.id ?? 0) + 1 }))
     setFeliz(k)
     window.clearTimeout(felizT.current)
@@ -169,7 +185,7 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
   }
 
   // Capas de la escena ilustrada
-  const reaccion = feliz === 'comida' || feliz === 'carino' ? feliz : null
+  const reaccion = feliz === 'comida' || feliz === 'carino' || feliz === 'rechazo' ? feliz : null
   const poseAct = arte ? pose(arte, sv.arte!, st, fin ? Object.fromEntries(ks.map(k => [k, 60])) : cr.ind, duerme, reaccion) : { nombre: '', escala: 1, estado: 'feliz', propio: true }
   // Animación: la de la reacción si hay dibujo de reacción; si no, un salto al cuidarlo; si no, la de su estado
   const anim = feliz && !duerme && !poseAct.estado.startsWith('reaccion-') ? 'salto' : animDe(poseAct.estado)
@@ -226,7 +242,7 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
             {fx?.k === 'luz' && <span key={fx.id} className="ccp-sol-brillo" />}
             {props.map(([n, dx]) => <img key={n} className="ccp-capa ccp-prop" src={arte[n]} alt="" style={{ '--dx': dx, scale: propEscala } as CSSProperties} />)}
             <div className={'ccp-capa ccp-ser ccp-anim--' + anim + (bad && !poseAct.propio ? ' ccp-ser--bad' : '')}>
-              <img key={poseAct.nombre + (feliz ? '-' + fx?.id : '')} src={arte[poseAct.nombre]} alt="" style={{ scale: poseAct.escala }} />
+              <img key={poseAct.nombre + (feliz ? '-' + toque : '')} src={arte[poseAct.nombre]} alt="" style={{ scale: poseAct.escala }} />
               {duerme && !poseAct.propio && <span className="ccp-ser__zz"><span>z</span><span>z</span><span>Z</span></span>}
               {fx && !duerme && (fxImg
                 ? <img key={fx.id} className="ccp-ser__fx ccp-ser__fx--img" src={fxImg} alt="" />
@@ -275,7 +291,7 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
           const x = cr.ind[k]!, e = estado(x), nom = INDICADORES[k][0] + ' ' + INDICADORES[k][1]
           const dis = (k === 'luz' && night) || (k === 'descanso' && (!night || cr.slept))
           const suma = SUMA[k], baja = Math.round(sv.cons[k]! * dif[1])
-          const prev = previa === k && !dis ? (k === 'descanso' ? dormir(x) : Math.min(100, x + suma)) : null
+          const prev = previa === k && !dis && !(k === 'carino' && harto(cr)) ? (k === 'descanso' ? dormir(x) : Math.min(100, x + suma)) : null
           const ahora = k === 'descanso' && night && !cr.slept
           const prevOk = prev !== null && prev >= 40 && prev <= 90
           return (
