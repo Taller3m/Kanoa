@@ -3,6 +3,7 @@ import type { EditorProps } from '../types'
 import { Button, ConfirmDialog, Icon, IconButton, Select, Switch, Tabs, TextField } from '../../ui'
 import { EMOCIONES, repVisible } from './catalog'
 import { CaraEmo, emoTone } from './Cara'
+import { DorsoK } from './Dorso'
 import {
   MEMO_GRID, MEMO_MAX_NIVELES, MEMO_MODOS, MEMO_PAREJAS,
   blankItem, blankItemTipo, defA, defB, lvLoad, lvSync, memoNiveles, syncRep,
@@ -77,6 +78,21 @@ export function MemoEditor({ game, update, toast }: EditorProps) {
       update((d) => { const o = d.memo.items[k]; if (o && o.a.tipo === 'Imagen') { o.a.v = f.name; o.a.img = src } })
     } catch { toast('No se pudo leer la imagen. Prueba con otro archivo.', 'err') }
   }
+
+  /* Dorso de las cartas: solo .png; vacío = logo de Kanoa */
+  const dorsoRef = useRef<HTMLInputElement>(null)
+  const onDorso = async (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f) return
+    if ((f.name.split('.').pop() ?? '').toLowerCase() !== 'png') { toast('Formato no admitido. El dorso debe ser una imagen .png.', 'err'); return }
+    if (f.size > MAX_IMG) { toast('La imagen supera los 10 MB.', 'err'); return }
+    try {
+      const src = await leerImagen(f)
+      update((d) => { d.memo.dorso = src; d.memo.dorsoNombre = f.name })
+    } catch { toast('No se pudo leer la imagen. Prueba con otro archivo.', 'err') }
+  }
+  const quitarDorso = () => update((d) => { d.memo.dorso = ''; d.memo.dorsoNombre = '' })
 
   /* Límite de errores: texto local; se confirma al salir del campo o si es un número válido */
   const [nTxt, setNTxt] = useState(String(m.intentos.n))
@@ -217,18 +233,41 @@ export function MemoEditor({ game, update, toast }: EditorProps) {
         </div>
       )}
 
-      <section className="me-panel" aria-labelledby={`${uid}-lv`}>
-        <div>
-          <h3 className="me-label t-title-sm" id={`${uid}-lv`}>Niveles de dificultad</h3>
-          <p className="me-help t-body-sm">El nivel 1 es obligatorio y puedes agregar hasta 2 niveles más. Cada nivel tiene su número de parejas, sus parejas y su tiempo límite. El tipo de emparejamiento, el contenido de las cartas, los mensajes y el límite de errores son los mismos para todos los niveles.</p>
-        </div>
-        <div className="me-row-wrap">
-          <Tabs pill label="Niveles de dificultad" value={String(lvI)} onChange={(id) => pickLv(Number(id))}
-            tabs={lvs.map((_, i) => ({ id: String(i), label: `Nivel ${i + 1}${i === 0 ? ' *' : ''}` }))} />
-          {lvs.length < MEMO_MAX_NIVELES && <Button variant="outline" icon="add" onClick={addLv}>AGREGAR NIVEL</Button>}
-          {lvI > 0 && <Button variant="text" tone="error" icon="delete" onClick={delLv}>Quitar {lvLow}</Button>}
-        </div>
-      </section>
+      <div className="me-grid me-grid--lvdorso">
+        <section className="me-panel" aria-labelledby={`${uid}-lv`}>
+          <div>
+            <h3 className="me-label t-title-sm" id={`${uid}-lv`}>Niveles de dificultad</h3>
+            <p className="me-help t-body-sm">El nivel 1 es obligatorio; puedes agregar hasta 2 más. Cada nivel tiene sus parejas y su tiempo límite; el resto de la configuración es igual para todos.</p>
+          </div>
+          <div className="me-row-wrap">
+            <Tabs pill label="Niveles de dificultad" value={String(lvI)} onChange={(id) => pickLv(Number(id))}
+              tabs={lvs.map((_, i) => ({ id: String(i), label: `Nivel ${i + 1}${i === 0 ? ' *' : ''}` }))} />
+            {lvs.length < MEMO_MAX_NIVELES && <Button variant="outline" icon="add" onClick={addLv}>AGREGAR NIVEL</Button>}
+            {lvI > 0 && <Button variant="text" tone="error" icon="delete" onClick={delLv}>Quitar {lvLow}</Button>}
+          </div>
+        </section>
+
+        <section className="me-panel" aria-labelledby={`${uid}-dorso`}>
+          <div>
+            <h3 className="me-label t-title-sm" id={`${uid}-dorso`}>Dorso de las cartas <span className="me-muted">(opcional)</span></h3>
+            <p className="me-help t-body-sm" id={`${uid}-dorso-h`}>Se ve en las cartas boca abajo. Por defecto, el logo de Kanoa Lab; puedes usar una imagen .png de hasta 10 MB.</p>
+          </div>
+          <div className="me-dorso">
+            <span className={cx('me-dorso__card', m.dorso && 'me-dorso__card--img')} aria-hidden="true">
+              {m.dorso ? <img src={m.dorso} alt="" /> : <DorsoK className="me-dorso__k" />}
+            </span>
+            <div className="me-dorso__info">
+              <span className="t-body-md me-file__t" title={m.dorsoNombre || undefined}>{m.dorso ? (m.dorsoNombre || 'Imagen propia') : 'Logo de Kanoa Lab'}</span>
+              <div className="me-row-wrap">
+                <Button variant="outline" icon="upload" aria-describedby={`${uid}-dorso-h`} onClick={() => dorsoRef.current?.click()}>
+                  {m.dorso ? 'CAMBIAR IMAGEN' : 'CARGAR IMAGEN .PNG'}
+                </Button>
+                {m.dorso && <Button variant="text" icon="restart_alt" onClick={quitarDorso}>Usar el logo</Button>}
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
 
       <div role="radiogroup" aria-labelledby={`${uid}-par`} aria-describedby={`${uid}-par-h`} className="me-group">
         <div className="me-label t-title-sm" id={`${uid}-par`}>Número de parejas <Req /> <span className="me-muted">· {lvLow}</span></div>
@@ -332,6 +371,7 @@ export function MemoEditor({ game, update, toast }: EditorProps) {
       <p className="me-help t-body-sm">Al iniciar el juego, el sistema duplica y mezcla las cartas en el tablero de forma aleatoria.</p>
 
       <input ref={imgRef} type="file" hidden tabIndex={-1} aria-hidden="true" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onChange={onImg} />
+      <input ref={dorsoRef} type="file" hidden tabIndex={-1} aria-hidden="true" accept=".png,image/png" onChange={onDorso} />
       <ConfirmDialog open={!!cf} title={cf?.title ?? ''} message={cf?.msg ?? ''}
         onCancel={() => setCf(null)} onConfirm={() => { const y = cf?.yes; setCf(null); y?.() }} />
     </div>
