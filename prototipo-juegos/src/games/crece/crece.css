@@ -40,9 +40,6 @@
 .cc-ritmo { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-4) var(--space-6); }
 .cc-opcion { display: flex; flex-direction: column; gap: var(--space-2); }
 .cc-chips { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-.cc-resumen { display: flex; align-items: center; gap: var(--space-2); align-self: flex-start; padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm); background: var(--surface-container-lowest); border: 1px solid var(--outline-variant); color: var(--on-surface); }
-.cc-resumen .ds-icon, .cc-resumen svg { color: var(--primary); flex-shrink: 0; }
 
 .cc-audio { display: flex; align-items: center; gap: var(--space-3); max-width: 520px; padding: 10px var(--space-4);
   background: var(--surface-container-lowest); border: 1px solid var(--outline-variant); border-radius: var(--radius-sm); }
@@ -54,6 +51,6 @@
 /* Reglas fijas: plegadas al final, para que no compitan con lo que sí se configura */
 .cc-rules ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; font-size: 0.8125rem; line-height: 1.5; max-width: 110ch; }
 
-@container (max-width: 560px) { .cc-panel { padding: var(--space-4); } .cc-resumen { align-self: stretch; } }
+@container (max-width: 560px) { .cc-panel { padding: var(--space-4); } }
 /* En tema oscuro --primary sobre --primary-container da 4.09:1; el texto sobre este contenedor usa su par on-* (WCAG 1.4.3) */
 .cc-ser--on .cc-ser__et, .cc-ser--on .cc-ser__ind, .cc-ser--on .cc-ser__ok { color: var(--on-primary-container); }
