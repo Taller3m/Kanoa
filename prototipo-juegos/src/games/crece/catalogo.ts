@@ -41,7 +41,7 @@ export const SERES: Record<string, SerVivo> = {
   'Frailejón': { tipo: 'Planta', g: ['🌱', '🪴', '🌼'], img: imgFrailejon, arte: 'frailejon', c: '--teal-soft', et: ['Brote', 'Frailejón joven', 'Frailejón en flor'], cons: { agua: 15, luz: 25 }, msg: ['Mis hojas peludas me protegen del frío del páramo.', '¡Florecí! Ayudo a guardar el agua del páramo.'] },
   'Perro': { tipo: 'Animal', g: ['🐶', '🐕', '🦮'], img: imgPerro, arte: 'perro', c: '--teal-soft', et: ['Cachorro', 'Perro joven', 'Perro adulto'], cons: { comida: 25, carino: 25, descanso: 25 }, msg: ['Me encanta correr y que me acaricies.', '¡Ya soy adulto! Gracias por cuidarme.'] },
   'Gato': { tipo: 'Animal', g: ['🐱', '🐈', '🐈‍⬛'], img: imgGato, arte: 'gato', c: '--indigo-soft', et: ['Gatito', 'Gato joven', 'Gato adulto'], cons: { comida: 25, carino: 20, descanso: 30 }, msg: ['Me encanta jugar con una bolita de lana.', '¡Ya soy un gato adulto! Gracias por cuidarme.'] },
-  'Pollito': { tipo: 'Animal', g: ['🐥', '🐤', '🐤'], img: imgPollito, arte: 'pollito', c: '--blue-soft', et: ['Pollito', 'Pollito joven', 'Pollito grande'], cons: { comida: 30, carino: 15, descanso: 30 }, msg: ['Me gusta buscar granitos en la tierra.', '¡Ya soy un pollito grande! Gracias por cuidarme.'] },
+  'Pollito': { tipo: 'Animal', g: ['🐥', '🐤', '🐔'], img: imgPollito, arte: 'pollito', c: '--blue-soft', et: ['Pollito', 'Pollo joven', 'Gallina'], cons: { comida: 30, carino: 15, descanso: 30 }, msg: ['Me gusta buscar granitos en la tierra.', '¡Ya soy una gallina! Gracias por cuidarme.'] },
 }
 
 /** Dificultad → [segundos por día, factor de bajada]. */
