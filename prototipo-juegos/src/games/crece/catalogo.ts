@@ -8,6 +8,9 @@ import imgPollito from '../../assets/crece/pollito/portada.webp'
 /** Catálogo de «Crece conmigo» (equivale a J_IND, J_SV, J_DIF y J_DUR del prototipo original). */
 export type IndKey = 'agua' | 'luz' | 'comida' | 'carino' | 'descanso'
 
+/** Máximo sano de cada necesidad: pasarlo es «Demasiado». Descanso no tiene máximo: solo cuenta el mínimo (40). */
+export const TOPE: Record<IndKey, number> = { agua: 90, luz: 90, comida: 90, carino: 90, descanso: 100 }
+
 /** [emoji, nombre, acción] */
 export const INDICADORES: Record<IndKey, [string, string, string]> = {
   agua: ['💧', 'Agua', 'Dar agua'],
@@ -50,8 +53,8 @@ export const GRUPOS_SERES: [string, SerVivo['tipo']][] = [['Plantas', 'Planta'],
 
 export const REGLAS_CRECE = [
   'Cada necesidad va de 0 a 100, empieza en 60 y cada toque suma 15.',
-  'Los animales duermen de noche: «Dormir» suma 40 a Descanso sin pasar de 90 y se usa una vez por noche.',
-  'El día cuenta para crecer si al terminar todas las necesidades están entre 40 y 90; la falta y el exceso no suman.',
+  'Los animales duermen de noche: «Dormir» suma 40 a Descanso (hasta 100) y se usa una vez por noche; el descanso nunca es demasiado.',
+  'El día cuenta para crecer si al terminar todas las necesidades están entre 40 y 90 (Descanso, desde 40 sin máximo); la falta y el exceso no suman.',
   'El último 30 % del día es de noche: las plantas no reciben luz y los animales solo duermen de noche.',
   'El ser vivo no muere: si una necesidad queda en 0 dos días seguidos, aparece «¡[Personaje] te necesita!» y se reintenta la etapa.',
   'No se guarda el progreso: al recargar la página el juego vuelve a empezar.',

@@ -1,4 +1,4 @@
-import type { IndKey } from './catalogo'
+import { TOPE, type IndKey } from './catalogo'
 
 /**
  * Arte por capas de «Crece conmigo» (V2), en src/assets/crece/<ser>/:
@@ -68,8 +68,8 @@ export function pose(arte: Arte, slug: string, stage: number, ind: Partial<Recor
 function estadoDe(arte: Arte, ind: Partial<Record<IndKey, number>>): string {
   let mejor = 'feliz', dist = 0
   for (const [k, x] of Object.entries(ind) as [IndKey, number][]) {
-    const nombre = x < 40 ? BAJA[k] : x > 90 ? ALTA[k] : ''
-    const d = x < 40 ? 40 - x : x - 90
+    const nombre = x < 40 ? BAJA[k] : x > TOPE[k] ? ALTA[k] : ''
+    const d = x < 40 ? 40 - x : x - TOPE[k]
     if (nombre && sprite(arte, '', nombre) && d > dist) { mejor = nombre; dist = d }
   }
   return mejor

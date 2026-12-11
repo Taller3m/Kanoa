@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Button, Checkbox, Icon } from '../../ui'
 import { CIERRE_DEFECTO, PvDone, PvHeader, PvHelp, PvStart, useHelp, type PreviewProps } from '../preview/Shell'
-import { DIFICULTADES, DURACIONES, INDICADORES, SERES } from './catalogo'
+import { DIFICULTADES, DURACIONES, INDICADORES, SERES, TOPE } from './catalogo'
 import type { IndKey } from './catalogo'
 import { animDe, arteDe, pose, SOL } from './arte'
 import { PlacaSer } from './PlacaSer'
@@ -17,9 +17,8 @@ interface St { cr: Cr; started: boolean; done: boolean; fast: boolean; son: bool
 
 /** Cuánto suma cada cuidado (dormir es una vez por noche y suma más). */
 const SUMA: Record<IndKey, number> = { agua: 15, luz: 15, comida: 15, carino: 15, descanso: 40 }
-/** Dormir suma 40 a Descanso sin pasar de 90: dormir nunca saca al animal de la zona sana (40–90). Ajuste acordado sobre la HU-PW-192, que decía 100. */
-const TOPE_SUENO = 90
-const dormir = (x: number) => Math.max(x, Math.min(TOPE_SUENO, x + SUMA.descanso))
+/** Dormir suma 40 a Descanso hasta 100: el descanso no tiene máximo, solo el mínimo de 40 (ver TOPE en catalogo.ts). */
+const dormir = (x: number) => Math.min(100, x + SUMA.descanso)
 /** Desde aquí (fracción del día) es de noche. */
 const NOCHE = 0.7
 const LOWM: Record<IndKey, string> = { agua: 'Tengo sed', luz: 'Necesito luz', comida: 'Tengo hambre', carino: 'Quiero cariño', descanso: 'Tengo sueño' }
@@ -50,7 +49,7 @@ function tickCr(prev: Cr, ser: string, difName: string, dur: number, fast: boole
   if (cr.t >= 1) {
     const ks = Object.keys(cr.ind) as IndKey[]
     // Fin del día (HU-PW-191): primero se evalúa con los valores antes del consumo y luego se aplica el consumo
-    const ok = ks.every(k => cr.ind[k]! >= 40 && cr.ind[k]! <= 90)
+    const ok = ks.every(k => cr.ind[k]! >= 40 && cr.ind[k]! <= TOPE[k])
     ks.forEach(k => { cr.ind[k] = Math.max(0, Math.round(cr.ind[k]! - sv.cons[k]! * dif[1])) })
     let help = false
     ks.forEach(k => { cr.zero[k] = cr.ind[k] === 0 ? (cr.zero[k] || 0) + 1 : 0; if (cr.zero[k]! >= 2) help = true })
@@ -76,8 +75,8 @@ function careCr(prev: Cr, k: IndKey): Cr {
   return cr
 }
 
-function estado(x: number): { t: string; cls: string; icon: string } {
-  if (x > 90) return { t: 'Demasiado', cls: 'ccp-ind--hi', icon: 'arrow_upward' }
+function estado(x: number, tope: number): { t: string; cls: string; icon: string } {
+  if (x > tope) return { t: 'Demasiado', cls: 'ccp-ind--hi', icon: 'arrow_upward' }
   if (x >= 40) return { t: 'Equilibrado', cls: 'ccp-ind--ok', icon: 'check' }
   if (x >= 20) return { t: 'Bajo', cls: 'ccp-ind--lo', icon: 'arrow_downward' }
   return { t: 'Muy bajo', cls: 'ccp-ind--vlo', icon: 'warning' }
@@ -131,8 +130,8 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
   const ks = Object.keys(cr.ind) as IndKey[]
   const fin = cr.stage >= 2
   // En la etapa final se celebra: el adulto se ve feliz aunque el consumo del último día haya bajado alguna necesidad
-  const bad = !fin && ks.some(k => cr.ind[k]! < 20 || cr.ind[k]! > 90)
-  const low = ks.find(k => cr.ind[k]! < 40), high = ks.find(k => cr.ind[k]! > 90)
+  const bad = !fin && ks.some(k => cr.ind[k]! < 20 || cr.ind[k]! > TOPE[k])
+  const low = ks.find(k => cr.ind[k]! < 40), high = ks.find(k => cr.ind[k]! > TOPE[k])
   const bubble = cr.bubble || (high ? HIM[high] : low ? LOWM[low] : '')
   const st = Math.min(cr.stage, 2)
   const instr = (game.desc || '').trim() || 'Cuida a tu ser vivo: mantén sus necesidades en equilibrio para que crezca.'
@@ -288,28 +287,29 @@ export function CrecePreview({ game, onClose, portal }: PreviewProps) {
           Al pasar o enfocar el botón, la barra muestra dónde quedaría, para decidir sin pasarse. */}
       <div className="ccp-inds">
         {ks.map(k => {
-          const x = cr.ind[k]!, e = estado(x), nom = INDICADORES[k][0] + ' ' + INDICADORES[k][1]
+          const x = cr.ind[k]!, e = estado(x, TOPE[k]), nom = INDICADORES[k][0] + ' ' + INDICADORES[k][1]
           const dis = (k === 'luz' && night) || (k === 'descanso' && (!night || cr.slept))
           const suma = SUMA[k], baja = Math.round(sv.cons[k]! * dif[1])
           const prev = previa === k && !dis && !(k === 'carino' && harto(cr)) ? (k === 'descanso' ? dormir(x) : Math.min(100, x + suma)) : null
           const ahora = k === 'descanso' && night && !cr.slept
-          const prevOk = prev !== null && prev >= 40 && prev <= 90
+          const prevOk = prev !== null && prev >= 40 && prev <= TOPE[k]
+          const sinTope = TOPE[k] >= 100
           return (
             <div key={k} className={'ccp-ind ' + e.cls}>
               <div className="ccp-ind__h">
                 <span>{nom}</span>
                 <span className="ccp-ind__v">{x}{prev !== null && <span className={'ccp-ind__prev' + (prevOk ? '' : ' ccp-ind__prev--mal')}>{' → ' + prev}</span>}</span>
               </div>
-              <div className="ccp-bar" role="progressbar" aria-label={INDICADORES[k][1]} aria-valuemin={0} aria-valuemax={100} aria-valuenow={x} aria-valuetext={x + ' de 100, ' + e.t.toLowerCase() + '. Lo sano es entre 40 y 90'}>
-                <div className="ccp-bar__zona" />
+              <div className="ccp-bar" role="progressbar" aria-label={INDICADORES[k][1]} aria-valuemin={0} aria-valuemax={100} aria-valuenow={x} aria-valuetext={x + ' de 100, ' + e.t.toLowerCase() + (sinTope ? '. Lo sano es desde 40' : '. Lo sano es entre 40 y 90')}>
+                <div className="ccp-bar__zona" style={sinTope ? { width: '60%' } : undefined} />
                 <div className="ccp-bar__fill" style={{ width: x + '%' }} />
                 {prev !== null && prev > x && <div className={'ccp-bar__prev' + (prevOk ? '' : ' ccp-bar__prev--mal')} style={{ left: x + '%', width: prev - x + '%' }} />}
               </div>
-              <div className="ccp-bar__marcas" aria-hidden="true"><span style={{ left: '40%' }}>40</span><span style={{ left: '90%' }}>90</span></div>
+              <div className="ccp-bar__marcas" aria-hidden="true"><span style={{ left: '40%' }}>40</span>{!sinTope && <span style={{ left: '90%' }}>90</span>}</div>
               <div className="ccp-ind__s"><Icon name={e.icon} size={16} />{e.t}
                 <span className="ccp-ind__baja">{'Baja ' + baja + ' por día'}</span></div>
               <Button variant={ahora ? 'fill' : 'outline'} size="small" className={'ccp-ind__btn' + (dis ? ' ccp-btn--dis' : '') + (ahora ? ' ccp-ind__btn--ahora' : '')} aria-disabled={dis || undefined}
-                title={k === 'descanso' ? 'Solo de noche, una vez por noche. Llega hasta 90.' : undefined}
+                title={k === 'descanso' ? 'Solo de noche, una vez por noche. El descanso nunca es demasiado.' : undefined}
                 onMouseEnter={() => setPrevia(k)} onMouseLeave={() => setPrevia(p => (p === k ? null : p))}
                 onFocus={() => setPrevia(k)} onBlur={() => setPrevia(p => (p === k ? null : p))}
                 onClick={() => cuidar(k)}>
