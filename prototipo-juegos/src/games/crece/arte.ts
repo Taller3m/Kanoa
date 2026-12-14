@@ -4,7 +4,7 @@ import { TOPE, type IndKey } from './catalogo'
  * Arte por capas de «Crece conmigo» (V2), en src/assets/crece/<ser>/:
  * - dia.webp / noche.webp: fondo 16:9 con el mismo encuadre (la noche se deriva del día).
  * - Sprites y props: lienzo cuadrado transparente, todos con el apoyo (patas o base) en el 95,7 % de la altura
- *   (980 de 1024 px) y centrados. El crecimiento ya viene en el lienzo: etapa0 y etapa1 son más pequeños.
+ *   (490 de 512 px) y centrados. El crecimiento ya viene en el lienzo: etapa0 y etapa1 son más pequeños.
  * Origen de las ilustraciones: 04_Diseno/Exploracion/2026-11_Moodboard-Cartoon/Juegos-CreceConmigo (OneDrive).
  */
 const archivos = import.meta.glob<string>('../../assets/crece/*/*.webp', { eager: true, query: '?url', import: 'default' })
@@ -25,7 +25,7 @@ export const SOL: Record<string, [number, number]> = {
 
 const BAJA: Record<IndKey, string> = { agua: 'agua-baja', luz: 'luz-baja', comida: 'comida-baja', carino: 'carino-bajo', descanso: 'descanso-bajo' }
 const ALTA: Record<IndKey, string> = { agua: 'agua-alta', luz: 'luz-alta', comida: 'comida-alta', carino: 'carino-alto', descanso: 'descanso-alto' }
-/** Dibujo que se usa mientras falta el propio: «carino-alto» (harto de cariño) aún no está ilustrado y toma la cara de hastío. */
+/** Dibujo que se usa si a un ser le falta el propio: sin «carino-alto» (harto de cariño), toma la cara de hastío. */
 const RESPALDO: Record<string, string> = { 'carino-alto': 'descanso-alto' }
 /** Nombre del sprite de un estado con su prefijo de etapa, o el de su respaldo; '' si no hay ninguno. */
 const sprite = (arte: Arte, pre: string, estado: string) =>
