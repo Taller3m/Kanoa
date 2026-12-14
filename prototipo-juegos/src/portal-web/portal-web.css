@@ -7,6 +7,11 @@
 .pw-proto span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .pw-proto__btn { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-3); border: 1px solid currentColor; border-radius: var(--radius-full);
   background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.pw-proto__acc { display: inline-flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+.pw-proto__btn[aria-pressed='true'] { background: var(--on-secondary-container); color: var(--secondary-container); }
+.pw-proto__muestra { width: 12px; height: 12px; border-radius: 50%; border: 1px solid currentColor; }
+.pw-proto__muestra--azul { background: var(--surface-container-high); }
+.pw-proto__muestra--blanco { background: var(--surface-container-lowest); }
 .pw-proto__btn:focus-visible { outline: 2px solid var(--on-secondary-container); outline-offset: 2px; }
 
 .pw-skip { position: absolute; left: var(--space-4); top: -100px; z-index: 50; padding: var(--space-2) var(--space-4); border-radius: var(--radius-full); background: var(--primary); color: var(--on-primary); }
@@ -44,6 +49,13 @@ a.pw-nav__item:hover { background: var(--surface-tint-8-); }
 /* Recuadro del juego: molde del bloque Tablero BI (radio 20, sin borde) con el MISMO fondo de la ventana de
    vista previa (#D0EBF0, ver games/preview/preview.css), para que el juego publicado se vea igual que en la administración. */
 .pw-juego { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-5); border-radius: var(--radius-md); background: var(--surface-container-high); }
+/* Variante BLANCA del recuadro: cuando el bloque anterior de la sección ya es azul, el juego va sobre blanco.
+   Solo cambian los tonos que se apoyan en el fondo; el resto del juego queda igual:
+   · --pv-claro  (tablero del crucigrama, pistas de las barras, fondo de la ilustración): #E8F5F8 → #D0EBF0, para no perderse en el blanco.
+   · --pv-tarjeta (paneles de necesidades de Crece conmigo, opciones de Cuenta cuentos): #FFFFFF → #E8F5F8, porque blanco sobre blanco
+     solo dejaba el borde #D0EBF0 (1.2:1).
+   · --muted vuelve a su valor (#6F6F6F da 5.0:1 sobre blanco). */
+.pw-juego--blanco { --pv-claro: var(--surface-container-high); --pv-tarjeta: var(--surface-container-low); --muted: #6F6F6F; background: var(--surface-container-lowest); }
 .pw-otro { padding: var(--space-7) var(--space-5); border: 1px dashed var(--outline); border-radius: var(--radius-md); color: var(--paragraph); text-align: center; }
 
 /* Variante de error del bloque (2374:35005) */

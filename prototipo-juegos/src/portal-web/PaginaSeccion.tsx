@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../ui'
 import type { SeccionPublica } from './contrato'
-import { BloqueJuego } from './BloqueJuego'
+import { BloqueJuego, type FondoJuego } from './BloqueJuego'
 import logoNav from './assets/logo-navbar.svg'
 import logoFooter from './assets/logo-footer.svg'
 import icoFacebook from './assets/facebook.svg'
@@ -46,6 +46,9 @@ export function PaginaSeccion({ pagina, onAdmin, onRegresarMicrositio }: {
   pagina: SeccionPublica; onAdmin: () => void; onRegresarMicrositio: () => void
 }) {
   const h1 = useRef<HTMLHeadingElement>(null)
+  // Ayuda de revisión: ver el recuadro del juego en sus dos fondos (azul, o blanco si el bloque anterior es azul). No se replica en el portal real.
+  const [fondo, setFondo] = useState<FondoJuego>('azul')
+  const hayJuego = pagina.disponible && pagina.bloques.some((b) => b.tipo === 'juego')
   useEffect(() => { document.title = `${pagina.seccion.nombre} | ${pagina.micrositio.nombre} | KANOA LAB` }, [pagina.seccion.nombre, pagina.micrositio.nombre])
   // IR AL INICIO del juego: lleva al visitante al Home del portal (HU-PW-196, escenario 6).
   // En el prototipo se abre en otra pestaña, como el resto de enlaces al sitio, para no salir de la simulación.
@@ -57,7 +60,19 @@ export function PaginaSeccion({ pagina, onAdmin, onRegresarMicrositio }: {
         <span><Icon name="science" size={18} /> Simulación del Portal WEB en el prototipo · {pagina.micrositio.nombre} › {pagina.seccion.nombre}
           {/* Ayuda para revisar la HU-PW-186 (juego al azar); no se replica en el portal real. */}
           {pagina.bloques.some((b) => b.tipo === 'juego' && b.juegos.length > 1) && ' · Un bloque tiene varios juegos: recarga la página para ver otro al azar.'}</span>
-        <button type="button" className="pw-proto__btn" onClick={onAdmin}><Icon name="arrow_back" size={18} />Volver a la administración</button>
+        <span className="pw-proto__acc">
+          {hayJuego && (
+            <span className="pw-proto__fondo" role="group" aria-label="Fondo del recuadro del juego">
+              Fondo del juego:
+              {(['azul', 'blanco'] as const).map((f) => (
+                <button key={f} type="button" className="pw-proto__btn" aria-pressed={fondo === f} onClick={() => setFondo(f)}>
+                  <span className={`pw-proto__muestra pw-proto__muestra--${f}`} aria-hidden="true" />{f === 'azul' ? 'Azul' : 'Blanco'}
+                </button>
+              ))}
+            </span>
+          )}
+          <button type="button" className="pw-proto__btn" onClick={onAdmin}><Icon name="arrow_back" size={18} />Volver a la administración</button>
+        </span>
       </div>
       <a className="pw-skip" href="#pw-main" onClick={(e) => { e.preventDefault(); document.getElementById('pw-main')?.focus() }}>Saltar al contenido principal</a>
 
@@ -87,7 +102,7 @@ export function PaginaSeccion({ pagina, onAdmin, onRegresarMicrositio }: {
 
         {pagina.disponible ? (
           <div className="pw-bloques">
-            {pagina.bloques.map((b) => b.tipo === 'juego' ? <BloqueJuego key={b.id} bloque={b} onIrAlInicio={irAlInicio} />
+            {pagina.bloques.map((b) => b.tipo === 'juego' ? <BloqueJuego key={b.id} bloque={b} onIrAlInicio={irAlInicio} fondo={fondo} />
               : b.tipo === 'texto' ? (
                 <section key={b.id} className="pw-bloque" aria-labelledby={`pw-b-${b.id}`}>
                   <h2 className="pw-bloque__titulo" id={`pw-b-${b.id}`}>{b.titulo}</h2>

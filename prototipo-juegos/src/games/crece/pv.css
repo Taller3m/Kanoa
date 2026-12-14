@@ -34,7 +34,7 @@
 
 /* Necesidades: cada tarjeta tiene su barra (con la zona sana 40–90 marcada) y su botón de cuidado */
 .ccp-inds { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); }
-.ccp-ind { display: flex; flex-direction: column; gap: 6px; padding: var(--space-3); border: 1px solid var(--outline-variant); border-radius: var(--radius-md); background: var(--surface-container-lowest); }
+.ccp-ind { display: flex; flex-direction: column; gap: 6px; padding: var(--space-3); border: 1px solid var(--outline-variant); border-radius: var(--radius-md); background: var(--pv-tarjeta, var(--surface-container-lowest)); }
 .ccp-ind__h { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.8125rem; font-weight: 700; }
 .ccp-ind__v { font-variant-numeric: tabular-nums; font-size: 0.9375rem; }
 .ccp-ind__prev { color: var(--success); }

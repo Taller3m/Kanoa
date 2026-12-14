@@ -12,14 +12,20 @@ import type { BloquePublico } from './contrato'
  *  · El juego es el MISMO componente de la vista previa de la administración, en «modo portal»:
  *    IR AL INICIO lleva al Home del portal (`onIrAlInicio`) en vez de cerrar una ventana.
  */
-export function BloqueJuego({ bloque, onIrAlInicio }: { bloque: Extract<BloquePublico, { tipo: 'juego' }>; onIrAlInicio: () => void }) {
+export type FondoJuego = 'azul' | 'blanco'
+
+export function BloqueJuego({ bloque, onIrAlInicio, fondo = 'azul' }: {
+  bloque: Extract<BloquePublico, { tipo: 'juego' }>; onIrAlInicio: () => void
+  /** Fondo del recuadro: azul (#D0EBF0) por defecto; blanco cuando el bloque anterior de la sección ya es azul. */
+  fondo?: FondoJuego
+}) {
   const [juego] = useState(() => bloque.juegos[Math.floor(Math.random() * bloque.juegos.length)])
   const tid = useId()
   return (
     <section className="pw-bloque" aria-labelledby={bloque.titulo ? tid : undefined} aria-label={bloque.titulo ? undefined : juego?.nombre ?? 'Juego'}>
       {juego ? (
         // El título del bloque va dentro del recuadro, como en la ventana de vista previa.
-        <div className="pw-juego">
+        <div className={`pw-juego${fondo === 'blanco' ? ' pw-juego--blanco' : ''}`}>
           {bloque.titulo && <h2 className="pw-bloque__titulo" id={tid}>{bloque.titulo}</h2>}
           <PreviewHost game={juego} onClose={onIrAlInicio} portal />
         </div>
