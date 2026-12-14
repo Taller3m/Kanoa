@@ -194,3 +194,36 @@
 .ccp-ind__btn--ahora { animation: ccp-ahora 1.6s ease-in-out infinite; }
 @keyframes ccp-ahora { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 22%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .ccp-ind__btn--ahora { animation: none; } }
+
+/* Celular (contenedor angosto): el personaje y todos los cuidados deben verse a la vez.
+   · La escena baja de 320 px a una franja casi 16:9 y queda fija arriba al hacer scroll, para no perder de vista al personaje.
+   · Las necesidades pasan a tarjetas compactas en dos columnas (la última, si queda sola, ocupa el ancho).
+   · Se ocultan los números 40/90 bajo la barra (la franja verde ya marca la zona sana y el lector de pantalla la anuncia)
+     y el «Baja N por día», que no cabe en media columna. */
+@container (max-width: 560px) {
+  .ccp { gap: var(--space-3); }
+  .ccp-scene--arte { width: 100%; height: clamp(200px, 68cqi, 270px); min-height: 0; position: sticky; top: 0; z-index: 2;
+    box-shadow: 0 6px 12px -8px var(--on-surface---30); }
+  /* Etapa y día/noche suben a las esquinas de arriba para no tapar al personaje; el globo va debajo de ellas */
+  .ccp-scene--arte .ccp-stage-name, .ccp-momento { top: var(--space-2); bottom: auto; font-size: 0.75rem; padding: 2px var(--space-2); }
+  .ccp-scene--arte .ccp-stage-name { left: var(--space-2); max-width: calc(100% - 6rem); }
+  .ccp-momento { right: var(--space-2); }
+  .ccp-bubble-slot { top: 2.25rem; }
+  .ccp-bubble { font-size: 0.8125rem; padding: var(--space-1) var(--space-3); }
+  /* La ventana de «creció / te necesita» cabe en la franja: sin la placa con el rostro (el personaje ya se ve detrás) */
+  .ccp-ov { padding: var(--space-2); }
+  .ccp-ov__card { padding: var(--space-3) var(--space-4); gap: var(--space-2); max-height: 100%; overflow: auto; }
+  .ccp-ov__card .ccp-placa--chica { display: none; }
+  .ccp-ov__t { font-size: 1rem; }
+  .ccp-ov__d { font-size: 0.8125rem; line-height: 1.4; }
+
+  .ccp-inds { grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+  .ccp-ind:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .ccp-ind { gap: 4px; padding: var(--space-2); }
+  .ccp-ind__h { font-size: 0.75rem; }
+  .ccp-ind__v { font-size: 0.8125rem; }
+  .ccp-bar { height: 10px; }
+  .ccp-bar__marcas, .ccp-ind__baja { display: none; }
+  .ccp-ind__s { font-size: 0.6875rem; }
+  .ccp-ind__btn { margin-top: 2px; width: 100%; padding-inline: var(--space-2); white-space: nowrap; }
+}
