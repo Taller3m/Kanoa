@@ -6,7 +6,7 @@ import { CaraEmo, emoTone } from './Cara'
 import { DorsoK } from './Dorso'
 import {
   MEMO_MAX_NIVELES, MEMO_MODOS, MEMO_PAREJAS,
-  blankItem, blankItemTipo, defA, defB, lvLoad, lvSync, memoNiveles, syncRep,
+  blankItem, blankItemTipo, lvLoad, lvSync, memoNiveles, syncRep,
 } from './defaults'
 import { parOk } from './rules'
 import type { MemoItem } from './types'
@@ -100,22 +100,24 @@ export function MemoEditor({ game, update, toast }: EditorProps) {
   const setN = (n: number) => update((d) => { d.memo.intentos.n = n })
   const clampN = (v: string) => Math.max(1, Math.min(50, Number(v) || 1))
 
+  /* Cambiar el tipo de emparejamiento vacía las parejas de todos los niveles (se conservan los mensajes);
+     si ya hay alguna pareja diligenciada, se pide confirmación antes. */
   const setModo = (t: string) => {
     if (t === m.modo) return
-    update((d) => {
+    const go = () => update((d) => {
       const mm = d.memo
       mm.modo = t
-      const mp = (it: MemoItem): MemoItem => ({
-        a: { tipo: defA(t), v: it.a.tipo === defA(t) ? it.a.v : '', ...(it.a.tipo === defA(t) && it.a.img ? { img: it.a.img } : {}) },
-        b: { tipo: defB(t), v: it.b.tipo === defB(t) ? it.b.v : '' },
-        msg: it.msg,
-      })
       lvSync(mm)
-      mm.lvs!.forEach((L) => { L.items = L.items.map(mp) })
+      mm.lvs!.forEach((L) => { L.items = L.items.map((it) => ({ ...blankItem(t), msg: it.msg })) })
       lvLoad(mm, mm.lv!)
       if (!mm.rep) mm.rep = 'Emoji'
       syncRep(mm)
     })
+    const conContenido = lvs.some((L) => L.items.some((it) => (it.a.v || '').trim() || it.a.img || (it.b.v || '').trim()))
+    if (conContenido) {
+      ask('Cambiar tipo de emparejamiento',
+        `Ya configuraste parejas${lvs.length > 1 ? ' en tus niveles' : ''}. Si cambias a «${t}», se borrará el contenido de las parejas de todos los niveles; los mensajes se conservan. ¿Deseas continuar?`, go)
+    } else go()
   }
 
   const setContenido = (t: string) => {
