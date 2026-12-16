@@ -16,7 +16,7 @@ export const MEMO_MODOS: [string, string][] = [
   ['Concepto – definición', 'Un concepto y su definición, en texto.'],
   ['Imagen – texto', 'Una imagen y la palabra que la nombra.'],
 ]
-/** Opciones de número de parejas y su tablero sugerido [filas, columnas]. */
+/** Opciones de número de parejas. */
 export const MEMO_PAREJAS = [4, 6, 8, 12]
 /** Tablero [filas, columnas] por número de parejas: apaisado para aprovechar el ancho del modal (en pantallas angostas bajan las columnas). */
 export const MEMO_GRID: Record<number, [number, number]> = { 4: [2, 4], 6: [2, 6], 8: [2, 8], 12: [3, 8] }

@@ -5,7 +5,7 @@ import { EMOCIONES, repVisible } from './catalog'
 import { CaraEmo, emoTone } from './Cara'
 import { DorsoK } from './Dorso'
 import {
-  MEMO_GRID, MEMO_MAX_NIVELES, MEMO_MODOS, MEMO_PAREJAS,
+  MEMO_MAX_NIVELES, MEMO_MODOS, MEMO_PAREJAS,
   blankItem, blankItemTipo, defA, defB, lvLoad, lvSync, memoNiveles, syncRep,
 } from './defaults'
 import { parOk } from './rules'
@@ -171,10 +171,7 @@ export function MemoEditor({ game, update, toast }: EditorProps) {
     lvLoad(mm, Math.min(mm.lv!, mm.lvs!.length - 1))
   }))
 
-  const gs = MEMO_GRID[m.parejas]
-  const gridSug = gs
-    ? `${m.parejas * 2} cartas · tablero sugerido de ${gs[0]} filas × ${gs[1]} columnas`
-    : `${m.parejas * 2} cartas`
+  const totalCartas = `${m.parejas * 2} cartas`
 
   const paresHelp = ({
     'Idénticos': 'Configura la carta A de cada pareja; el sistema la duplica para formarla.' + (contNow === 'Imagen' ? ' Imágenes .jpg, .jpeg o .png de hasta 10 MB.' : ''),
@@ -276,7 +273,7 @@ export function MemoEditor({ game, update, toast }: EditorProps) {
             <Opt key={n} name={`${uid}-par`} variant="pill" checked={n === m.parejas} onChange={() => setParejas(n)}>{n}</Opt>
           ))}
         </div>
-        <div className="me-help t-body-sm" id={`${uid}-par-h`}>{gridSug}</div>
+        <div className="me-help t-body-sm" id={`${uid}-par-h`}>{totalCartas}</div>
       </div>
 
       <div className="me-grid me-grid--cfg">
