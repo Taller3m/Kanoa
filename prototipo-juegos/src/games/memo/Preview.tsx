@@ -117,6 +117,44 @@ export function MemoPreview({ game, onClose }: PreviewProps) {
 
   const lvLine = (lvN > 1 ? `Nivel ${lvAt + 1} de ${lvN} · ` : '') + `Parejas: ${s.matched.length} de ${total} · Errores: ${s.errors}${base.intentos.on ? ` de ${base.intentos.n}` : ''}`
   const cols = MEMO_GRID[L.parejas]?.[1] ?? 4
+  /* Columnas por ancho (--c1 amplio … --c4 celular) y las filas que salen con cada una (--r1 … --r4): con las filas el CSS
+     achica las cartas para que el tablero quepa en el alto de la pantalla. En celular, desde 6 parejas van 4 columnas:
+     con 3, 8 parejas serían 6 filas y obligaban a desplazarse. */
+  const nCards = s.deck.length
+  const colsAt = [cols, Math.min(cols, 6), Math.min(cols, 4), nCards >= 12 ? Math.min(cols, 4) : Math.min(cols, 3)]
+  const wrapVars: Record<string, number> = {}
+  colsAt.forEach((k, i) => { wrapVars[`--c${i + 1}`] = k; wrapVars[`--r${i + 1}`] = Math.ceil(nCards / k) })
+  /* Alto disponible para el tablero (--mep-alto): lo que queda del marco (ventana de vista previa, que crece hasta su
+     max-height, o la pantalla en el Portal WEB) debajo del borde superior del tablero. Se mide porque lo de arriba
+     (títulos, contador) cambia de alto según el ancho y el nombre del juego. */
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const inGame = s.started && !s.done && nCards > 0
+  useEffect(() => {
+    const w = wrapRef.current
+    if (!inGame || !w) return
+    const medir = () => {
+      const dlg = w.closest('dialog')
+      const marco = dlg ?? w.closest<HTMLElement>('.pw-juego')
+      let alto: number
+      if (dlg) {
+        const body = w.closest<HTMLElement>('.ds-modal__body')
+        const maxH = parseFloat(getComputedStyle(dlg).maxHeight) || window.innerHeight * 0.9
+        const padB = body ? parseFloat(getComputedStyle(body).paddingBottom) : 0
+        alto = maxH - (w.getBoundingClientRect().top - dlg.getBoundingClientRect().top + (body?.scrollTop ?? 0)) - padB
+      } else {
+        const top = marco ? w.getBoundingClientRect().top - marco.getBoundingClientRect().top : 0
+        alto = window.innerHeight - top - 32
+      }
+      w.style.setProperty('--mep-alto', `${Math.floor(alto)}px`)
+    }
+    medir()
+    const ro = new ResizeObserver(medir)
+    const prev = w.previousElementSibling
+    ro.observe(w.parentElement!)
+    if (prev) ro.observe(prev)
+    window.addEventListener('resize', medir)
+    return () => { ro.disconnect(); window.removeEventListener('resize', medir) }
+  }, [inGame, s.lv])
   const tl = s.tLeft
   const warn = tl != null && tl <= 15
   const tot = L.tiempo.min * 60
@@ -145,7 +183,7 @@ export function MemoPreview({ game, onClose }: PreviewProps) {
           )}
         </div>
         {tl != null && <div className={cx('mep-bar', warn && 'mep-bar--warn')} aria-hidden="true"><div style={{ width: `${tot ? Math.round(tl / tot * 100) : 0}%` }} /></div>}
-        <div className="mep-wrap" style={{ ['--c1' as string]: cols, ['--c2' as string]: Math.min(cols, 6), ['--c3' as string]: Math.min(cols, 4), ['--c4' as string]: Math.min(cols, 3) }}>
+        <div className="mep-wrap" ref={wrapRef} style={wrapVars}>
           <div className="mep-grid" role="group" aria-label="Tablero de cartas" inert={s.pairPause}>
             {s.deck.map((c, i) => {
               const mt = s.matched.includes(c.pid)

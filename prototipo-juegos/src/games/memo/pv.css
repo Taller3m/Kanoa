@@ -10,11 +10,31 @@
 .mep-bar--warn > div { background: var(--error); }
 
 /* Tablero centrado: --k columnas (las del nivel, --c1) y menos cuando el espacio no alcanza; las cartas sobrantes forman más filas */
-.mep-wrap { --k: var(--c1); position: relative; width: 100%; max-width: calc(var(--k) * 130px + (var(--k) - 1) * var(--space-3)); margin-inline: auto; }
-.mep-grid { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: var(--space-3); }
-@container mep (max-width: 899px) { .mep-wrap { --k: var(--c2); } }
-@container mep (max-width: 619px) { .mep-wrap { --k: var(--c3); } }
-@container mep (max-width: 399px) { .mep-wrap { --k: var(--c4); } }
+/* Alto que puede ocupar el tablero (--mep-alto): lo mide Preview.tsx (el marco menos lo que va arriba del tablero);
+   la regla de .ds-modal es solo el valor mientras llega la primera medida.
+   Con --r filas de cartas 3:4, el ancho de carta que cabe es (alto − huecos) · 3 / (4 · filas); el tablero toma el menor
+   entre ese y 130px por carta, sin bajar de 64px por carta (con 12 parejas en un celular muy bajo puede quedar scroll). */
+.mep-wrap { --k: var(--c1); --r: var(--r1); --g: var(--space-3); --h: max(240px, var(--mep-alto, calc(100dvh - 200px)));
+  position: relative; width: 100%; margin-inline: auto;
+  max-width: calc(var(--k) * clamp(64px, (var(--h) - (var(--r) - 1) * var(--g)) * 3 / (4 * var(--r)), 130px) + (var(--k) - 1) * var(--g)); }
+.ds-modal .pv-stage { --mep-alto: calc(90dvh - 340px); }
+/* Celular: la vista previa de Memoria ocupa toda la pantalla (el tablero gana el alto de los márgenes del modal) */
+@media (max-width: 599px) {
+  .ds-modal--wide:has(.pv-stage[data-memo-cols]) { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+}
+.mep-grid { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: var(--g); }
+@container mep (max-width: 899px) { .mep-wrap { --k: var(--c2); --r: var(--r2); } }
+@container mep (max-width: 619px) { .mep-wrap { --k: var(--c3); --r: var(--r3); } }
+@container mep (max-width: 399px) {
+  .mep-wrap { --k: var(--c4); --r: var(--r4); --g: var(--space-2); }
+  /* Contador y reloj en una franja compacta: en celular cada píxel de alto es para las cartas */
+  .mep-play { gap: var(--space-3); }
+  .mep-stats { flex-wrap: nowrap; gap: var(--space-2); }
+  .mep-stats .t-body-md { font-size: 13px; line-height: 18px; }
+  .mep-timer { flex: none; padding: 2px var(--space-3); font-size: 14px; line-height: 20px; }
+  /* Cartas angostas: menos relleno y letra un punto más chica para que el texto no se desborde */
+  .mep-face { padding: var(--space-1); font-size: 12px; }
+}
 /* El modal de vista previa toma el ancho del tablero: angosto con pocas parejas, amplio con muchas */
 .ds-modal--wide:has(.pv-stage[data-memo-cols="4"]) { width: min(640px, calc(100% - 2 * var(--space-4))); }
 .ds-modal--wide:has(.pv-stage[data-memo-cols="6"]) { width: min(900px, calc(100% - 2 * var(--space-4))); }
