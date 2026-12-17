@@ -17,6 +17,15 @@
         ],
         "createdAt": "2026-12-03T19:50:29.335Z",
         "reason": "Claude: L296 is the navbar panel's border-right divider against the content area, copied from the Figma navbar (node 2142:13641, commit e151fb4), not an accent tab"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "design-system-studia/src/ui/ui.css"
+        ],
+        "createdAt": "2026-12-17T21:55:11.930Z",
+        "reason": "Claude: L297 is the navbar panel's 1px neutral border-right divider against the content area, copied from the Figma navbar (node 2142:13641, commit e151fb4), not an accent tab"
       }
     ]
   }

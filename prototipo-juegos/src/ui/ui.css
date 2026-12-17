@@ -278,9 +278,10 @@
 
 /* ───────── Organismos ───────── */
 /* <dialog> nativo con showModal(): trampa de foco, inert del fondo, Escape y retorno de foco los da el navegador */
+/* Fondo de Figma (StudIA2.0 - Modal y confirmDialog): Surface Container Lowest → #FFFFFF en claro, #031418 en oscuro */
 .ds-modal { width: min(560px, calc(100% - 2 * var(--space-4))); max-height: 90vh; margin: auto; padding: 0; border: 0;
   flex-direction: column; border-radius: var(--radius-md);
-  background: var(--surface-container-low); color: var(--on-surface); box-shadow: var(--elevation-2); overflow: hidden; }
+  background: var(--surface-container-lowest); color: var(--on-surface); box-shadow: var(--elevation-2); overflow: hidden; }
 .ds-modal[open] { display: flex; animation: ds-fade var(--motion-base) var(--ease); }
 .ds-modal::backdrop { background: color-mix(in srgb, var(--scrim) 32%, transparent); }
 @keyframes ds-fade { from { opacity: 0; } }
