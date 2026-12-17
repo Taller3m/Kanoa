@@ -8,7 +8,8 @@
 .me-help { color: var(--muted); max-width: 80ch; text-wrap: pretty; }
 .me-muted { color: var(--on-surface-variant); font-weight: 400; }
 .me-row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.me-split { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.me-count { align-self: flex-end; }
+.me-split {display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .me-inline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .me-grow { flex: 1; min-width: 0; }
 .me-w-select { width: 160px; }

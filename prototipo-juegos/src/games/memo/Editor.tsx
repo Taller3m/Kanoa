@@ -29,6 +29,8 @@ function Opt({ name, checked, onChange, variant, children }: {
 const Req = () => <span className="me-req" aria-hidden="true">*</span>
 
 const MAX_IMG = 10 * 1024 * 1024
+/** Largo máximo del mensaje al encontrar pareja: así cabe en la ventana del tablero sin desbordarse. */
+const MAX_MSG = 80
 const LADO_IMG = 480
 /** Lee la imagen y la reduce a un lado máximo de 480 px: en la carta se ve pequeña y así el borrador sigue liviano. */
 const leerImagen = (f: File) => new Promise<string>((res, rej) => {
@@ -319,11 +321,11 @@ export function MemoEditor({ game, update, toast }: EditorProps) {
         </div>
         {msgModo === 'uno' && (
           <div>
-            <TextField aria-label="Mensaje al encontrar una pareja" aria-describedby={`${uid}-msg-h`} value={m.msgGlobal || ''} maxLength={120}
+            <TextField aria-label="Mensaje al encontrar una pareja" aria-describedby={`${uid}-msg-h`} value={m.msgGlobal || ''} maxLength={MAX_MSG}
               placeholder="Ej. ¡Muy bien! Encontraste una pareja." size="medium"
               onChange={(e) => { const x = e.target.value; update((d) => { d.memo.msgGlobal = x }) }} />
             <div className="me-split me-help t-body-sm" id={`${uid}-msg-h`}>
-              <span>Si lo dejas vacío, no se muestra ningún mensaje.</span><span>{(m.msgGlobal || '').length}/120</span>
+              <span>Si lo dejas vacío, no se muestra ningún mensaje.</span><span>{(m.msgGlobal || '').length}/{MAX_MSG}</span>
             </div>
           </div>
         )}
@@ -359,8 +361,9 @@ export function MemoEditor({ game, update, toast }: EditorProps) {
               {cada && (
                 <div className="me-td" role="cell">
                   <span className="me-lbl" aria-hidden="true">Mensaje al encontrarla</span>
-                  <TextField aria-label={`Mensaje de la pareja ${n}`} value={it.msg} maxLength={120} placeholder="Ej. ¡Bien! Encontraste la alegría."
+                  <TextField aria-label={`Mensaje de la pareja ${n}`} aria-describedby={`${uid}-msg-${k}`} value={it.msg} maxLength={MAX_MSG} placeholder="Ej. ¡Bien! Encontraste la alegría."
                     onChange={(e) => { const x = e.target.value; IP(k, (o) => { o.msg = x }) }} />
+                  <span className="me-help me-count t-body-sm" id={`${uid}-msg-${k}`}>{it.msg.length}/{MAX_MSG}</span>
                 </div>
               )}
             </div>

@@ -91,7 +91,7 @@ export function MemoPreview({ game, onClose }: PreviewProps) {
       const pid = p.deck[a]!.pid
       const m = [...p.matched, pid]
       const fin = m.length === total
-      const msg = ((base.msgModo === 'uno' ? base.msgGlobal : items[pid]!.msg) || '').trim()
+      const msg = ((base.msgModo === 'uno' ? base.msgGlobal : items[pid]!.msg) || '').trim().slice(0, 80) /* borradores viejos admitían 120 */
       setS({ ...p, openC: [], matched: m, pairMsg: msg, pairPause: !fin && !!msg, allDone: fin, say: fin ? 'Encontraste todas las parejas' : 'Pareja encontrada' })
     } else {
       const e = p.errors + 1

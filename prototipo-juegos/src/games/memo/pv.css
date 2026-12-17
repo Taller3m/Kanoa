@@ -97,10 +97,12 @@
 .mep-pause { position: absolute; inset: calc(var(--space-1) * -1); display: grid; place-items: center; padding: var(--space-4);
   /* Velo translúcido como el fondo de las ventanas (.ds-modal::backdrop): el tablero se sigue viendo detrás */
   background: color-mix(in srgb, var(--scrim) 32%, transparent); border-radius: var(--radius-md); }
-.mep-pause__box { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; max-width: 380px;
+.mep-pause__box { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center;
+  /* Nunca más ancha ni más alta que el tablero: si no cabe, se desplaza por dentro */
+  width: min(380px, 100%); max-height: 100%; overflow-y: auto; box-sizing: border-box;
   padding: var(--space-6); border-radius: var(--radius-md); background: var(--surface-container-lowest); color: var(--on-surface); }
 .mep-h { margin: 0; color: var(--title); }
-.mep-p { margin: 0; color: var(--paragraph); }
+.mep-p { margin: 0; color: var(--paragraph); max-width: 100%; overflow-wrap: anywhere; }
 .mep-muted { margin: 0; color: var(--muted); }
 
 .mep-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4);
